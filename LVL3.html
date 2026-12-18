@@ -131,6 +131,21 @@ function draw(){g.save();if(shake)g.translate(Math.round(rnd(-shake,shake)),Math
 let actors=[...enemies,...players].sort((a,b)=>a.y-b.y);for(let a of actors){if(a.z>0){let sx=Math.round(a.x-camera),sy=Math.round(a.y);rect(sx-19,sy-2,38,5,'#1c0e3399');rect(sx-12,sy-1,24,3,'#6b478b88')}if(a.id)drawHeroSprite(a);else drawEnemySprite(a)}for(let q of pucks){let x=q.x-camera;rect(x-10,q.y-5,20,10,q.enemy?(q.rainbow===undefined?'#ff739b':['#bca5ff','#76d9ff','#ffe19a','#f48dbb','#9ef4d2'][q.rainbow]):'#eefaff');rect(x-6,q.y-8,12,5,q.enemy?'#ffd9de':'#8ae6ff');rect(x-20*Math.sign(q.vx),q.y-2,9,4,q.enemy?'#ff6688':'#6ceaff')}for(let f of fx)rect(f.x-camera,f.y,Math.max(2,f.life/6),Math.max(2,f.life/6),f.color);g.restore();
 // HUD
 rect(0,0,960,76,'#0d091b');for(let i=0;i<2;i++){let p=players[i],x=i?255:12;rect(x,8,46,50,i?'#a23bbf':'#2766ac');rect(x+4,12,38,42,p.hair);rect(x+11,24,25,24,p.skin);rect(x+10,16,28,7,p.hair);txt('P'+p.id,x+4,22,13,'#fff');txt(p.name,x+57,25,21,'#fff');rect(x+56,35,161,13,'#392346');rect(x+58,37,157*p.hp/100,9,p.hp<30?'#f04d67':'#66ef59');txt(String(p.score).padStart(6,'0'),x+57,66,15,'#f4d3ff');if(p.upgrade)txt('MALLET +'+p.upgrade,x+137,66,12,'#ffe87d')}
-txt('10K HOURS',709,28,27,'#ffe16b','center');txt('CHICAGO BOWLING ALLEY',709,49,14,'#ff99e3','center');txt('LEVEL 3  ▶',709,68,12,'#94f4ff','center');txt('HOURS '+String(Math.floor(t/20)+124).padStart(6,'0'),947,26,14,'#ffe279','right');let bosses=enemies.filter(e=>e.type==='boss'||e.type==='buddy');if(bosses.length){rect(222,482,520,47,'#130b2ce8');txt('BOSSES: PUCK BUDDIES',245,502,17,'#ffe47b');rect(245,509,473,12,'#4d1b3d');rect(247,511,469*bosses.reduce((sum,e)=>sum+e.hp,0)/680,8,'#ff536c')}if(noticeTime>0){rect(195,88,570,38,'#120e2be8');txt(notice,480,114,19,'#ffe88a','center')}if(t<330){rect(235,445,490,28,'#150b2bdc');txt('GO RIGHT  ▶  JUMP  •  STRIKE  •  PUCK  •  DODGE',480,465,15,'#a7e9ff','center')}if(win||over){rect(155,170,650,200,'#100c28f5');rect(161,176,638,188,'#6d3ca5');rect(168,183,624,174,'#140d2b');txt(win?'CHICAGO CLEARED!':'GAME OVER',480,235,33,win?'#ffe17c':'#ff748c','center');txt(win?'THE PUCK BUDDIES ARE PUCKED!':'THE BOWLERS GOT YOU THIS TIME',480,278,20,'#a9e9ff','center');txt('Press R or Restart to play again',480,325,17,'#fff','center')}}
-let last=0;function loop(ts){if(ts-last>=1000/60){update();draw();last=ts}requestAnimationFrame(loop)}reset();requestAnimationFrame(loop);
+txt('10K HOURS',709,28,27,'#ffe16b','center');txt('CHICAGO BOWLING ALLEY',709,49,14,'#ff99e3','center');txt('LEVEL 3  ▶',709,68,12,'#94f4ff','center');txt('HOURS '+String(Math.floor(t/20)+(window.carryoverHours??124)).padStart(6,'0'),947,26,14,'#ffe279','right');let bosses=enemies.filter(e=>e.type==='boss'||e.type==='buddy');if(bosses.length){rect(222,482,520,47,'#130b2ce8');txt('BOSSES: PUCK BUDDIES',245,502,17,'#ffe47b');rect(245,509,473,12,'#4d1b3d');rect(247,511,469*bosses.reduce((sum,e)=>sum+e.hp,0)/680,8,'#ff536c')}if(noticeTime>0){rect(195,88,570,38,'#120e2be8');txt(notice,480,114,19,'#ffe88a','center')}if(t<330){rect(235,445,490,28,'#150b2bdc');txt('GO RIGHT  ▶  JUMP  •  STRIKE  •  PUCK  •  DODGE',480,465,15,'#a7e9ff','center')}if(win||over){rect(155,170,650,200,'#100c28f5');rect(161,176,638,188,'#6d3ca5');rect(168,183,624,174,'#140d2b');txt(win?'CHICAGO CLEARED!':'GAME OVER',480,235,33,win?'#ffe17c':'#ff748c','center');txt(win?'THE PUCK BUDDIES ARE PUCKED!':'THE BOWLERS GOT YOU THIS TIME',480,278,20,'#a9e9ff','center');txt('Press R or Restart to play again',480,325,17,'#fff','center')}}
+
+const TRANSFER_KEY='tenkhours_run_v1';
+function receiveLevel2(){
+ let data=null;try{data=JSON.parse(sessionStorage.getItem(TRANSFER_KEY)||'null')}catch(e){}
+ const q=new URLSearchParams(location.search);
+ if(q.has('p1'))data={nextLevel:3,players:[{score:q.get('p1'),hp:q.get('h1'),upgrade:q.get('u1')},{score:q.get('p2'),hp:q.get('h2'),upgrade:q.get('u2')}],hours:q.get('hours')};
+ if(!data||Number(data.nextLevel)!==3||!Array.isArray(data.players))return;
+ const safe=(v,d,min,max)=>{let n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):d};
+ for(let i=0;i<2;i++){let p=players[i],s=data.players[i]||{};p.score=safe(s.score,0,0,999999);p.hp=safe(s.hp,100,0,100);p.upgrade=safe(s.upgrade,0,0,9)}
+ window.carryoverHours=safe(data.hours,0,0,9999999);
+ notice='CHICAGO ARRIVAL! SCORES AND GEAR SAVED!';noticeTime=240;
+ try{sessionStorage.removeItem(TRANSFER_KEY)}catch(e){}
+ history.replaceState(null,'',location.pathname);
+}
+
+let last=0;function loop(ts){if(ts-last>=1000/60){update();draw();last=ts}requestAnimationFrame(loop)}reset();receiveLevel2();requestAnimationFrame(loop);
 </script></html>
