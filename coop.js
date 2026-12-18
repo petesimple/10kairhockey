@@ -1,0 +1,85 @@
+/* 10K HOURS: shared local co-op, gamepad and progression system. */
+window.Coop=(()=>{
+ const KEY='tenkhours_run_v2',OLD='tenkhours_run_v1';
+ const heroes=[
+ {name:'JAX',skin:'#c98753',hair:'#432322',outfit:'#32b7eb',trim:'#fff0d2',color:'#51dfff',atlas:0,filter:'none'},
+ {name:'MIRA',skin:'#d59b72',hair:'#ef5eac',outfit:'#a13bc8',trim:'#ffdb75',color:'#e594ff',atlas:1,filter:'none'},
+ {name:'NOVA',skin:'#c98753',hair:'#432322',outfit:'#36c998',trim:'#fff0d2',color:'#73f6a0',atlas:0,filter:'hue-rotate(315deg)'},
+ {name:'ROXY',skin:'#d59b72',hair:'#ef5eac',outfit:'#e15b72',trim:'#ffdb75',color:'#ff9e73',atlas:1,filter:'hue-rotate(75deg)'}
+ ];
+ const maps=[
+ ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','Space','KeyE'],
+ ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Slash','Period','ShiftRight','Enter'],
+ ['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO','KeyP','KeyH'],
+ ['Numpad4','Numpad6','Numpad8','Numpad2','Numpad7','Numpad9','Numpad0','Numpad1']
+ ];
+ const actions=['left','right','up','down','strike','puck','jump','dodge'];
+ const num=(v,d,min,max)=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?d:Math.max(min,Math.min(max,Math.trunc(Number(v))));
+ const clean=(p,id)=>({id,score:num(p?.score,0,0,99999999),hp:num(p?.hp,100,0,100),upgrade:num(p?.upgrade,0,0,9),pad:Number.isInteger(p?.pad)&&p.pad>=0?p.pad:null,padId:typeof p?.padId==='string'?p.padId:''});
+ function read(level){
+  let saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY)||sessionStorage.getItem(OLD)||'null')}catch{}
+  if(Number(saved?.nextLevel)!==level)saved=null;
+  const q=new URLSearchParams(location.search),fromURL=q.has('p1')||q.has('roster');
+  const ids=fromURL?(q.get('roster')||[1,2,3,4].filter(i=>q.has('p'+i)).join(',')).split(',').map(Number):saved?.players?.map((p,i)=>Number(p.id??i+1))||[1];
+  const valid=[...new Set(ids.filter(i=>Number.isInteger(i)&&i>=1&&i<=4))].sort((a,b)=>a-b);
+  if(!valid.length)valid.push(1);
+  const players=valid.map(id=>{const old=saved?.players?.find((p,i)=>Number(p.id??i+1)===id);return clean(fromURL?{...old,score:q.get('p'+id),hp:q.get('h'+id),upgrade:q.get('u'+id)}:old,id)});
+  return {version:2,nextLevel:level,players,hours:num(fromURL?q.get('hours'):saved?.hours,124,0,99999999)};
+ }
+ function write(data){try{sessionStorage.setItem(KEY,JSON.stringify(data));sessionStorage.removeItem(OLD)}catch{}}
+ function go(target,level,players,hours){
+  const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999)};
+  write(data);const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours});
+  for(const p of data.players){q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade)}
+  location.href=target+'?'+q.toString();
+ }
+ function sprite(ctx,atlas,id,frame,state,x,y,w,h,flip=false){
+  const hro=heroes[id-1];ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.filter=hro.filter;ctx.drawImage(atlas,frame*96,(hro.atlas*5+state)*112,96,112,-w/2,-h,w,h);ctx.restore();
+ }
+ function attach({getPlayers,join,canJoin,onUpdate}){
+  const keyboard=new Set(),touch=new Map(),pads=new Map();let startHeld=new Map(),claimP1=false,selected=1,all=false;
+  const root=document.getElementById('coopControls');const mobile=document.getElementById('touchControls');
+  const player=id=>getPlayers().find(p=>p.id===id);
+  function next(){return [1,2,3,4].find(i=>!player(i))}
+  function add(id=next(),pad=null){if(!id||!canJoin())return null;let p=player(id)||join(id);if(p&&pad){p.pad=pad.index;p.padId=pad.id||''}refresh();return p}
+  function refresh(){
+   const list=getPlayers();if(!root)return;
+   root.querySelector('#partyStatus').textContent=list.length+'/4 PLAYERS  •  '+list.map(p=>'P'+p.id+' '+p.name+(p.pad!=null?' 🎮':'')).join('  |  ');
+   root.querySelector('#joinNext').disabled=list.length>=4||!canJoin();
+   root.querySelector('#claimP1').textContent=claimP1?'Press START on P1 controller':'Assign P1 controller';
+   if(mobile){mobile.querySelectorAll('[data-select]').forEach(b=>{let id=Number(b.dataset.select);b.hidden=id>0&&!player(id);b.classList.toggle('selected',id===selected&&!all||id===0&&all)});mobile.querySelectorAll('.touchPanel').forEach(p=>{let id=Number(p.dataset.panel);p.hidden=!player(id)||(!all&&selected!==id)});}
+   onUpdate?.();
+  }
+  function poll(){
+   let gamepads=[];try{gamepads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{}
+   pads.clear();for(const gp of gamepads)pads.set(gp.index,gp);
+   for(const gp of gamepads){
+    const start=!!gp.buttons[9]?.pressed;const previous=startHeld.get(gp.index)||false;
+    if(start&&!previous){
+     const existing=getPlayers().find(p=>p.pad===gp.index&&(!p.padId||p.padId===gp.id));
+     if(claimP1&&player(1)){if(existing&&existing.id!==1){existing.pad=null;existing.padId=''}player(1).pad=gp.index;player(1).padId=gp.id;claimP1=false;refresh()}
+     else if(!existing){const reconnect=getPlayers().find(p=>p.pad!=null&&!pads.has(p.pad)&&p.padId===gp.id);if(reconnect){reconnect.pad=gp.index;refresh()}else add(next(),gp)}
+    }startHeld.set(gp.index,start);
+   }
+   for(const i of startHeld.keys())if(!pads.has(i))startHeld.delete(i);
+  }
+  function held(p,a){
+   if(keyboard.has(maps[p.id-1][a])||[...touch.values()].some(x=>x.id===p.id&&x.action===a))return true;
+   const gp=pads.get(p.pad);if(!gp||(p.padId&&gp.id!==p.padId))return false;
+   const b=i=>!!gp.buttons[i]?.pressed, x=gp.axes[0]||0,y=gp.axes[1]||0;
+   return [x<-.35||b(14),x>.35||b(15),y<-.35||b(12),y>.35||b(13),b(2),b(1),b(0),b(3)||b(5)][a];
+  }
+  function clear(){keyboard.clear();for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
+  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();keyboard.add(e.code)}});
+  addEventListener('keyup',e=>keyboard.delete(e.code));addEventListener('blur',clear);addEventListener('pagehide',clear);
+  if(root){root.querySelector('#joinNext').onclick=()=>add();root.querySelector('#claimP1').onclick=()=>{claimP1=!claimP1;refresh()}}
+  if(mobile){
+   mobile.innerHTML='<div class="touchOptions"><span>TOUCH CONTROLS</span>'+heroes.map((h,i)=>'<button data-select="'+(i+1)+'">P'+(i+1)+' '+h.name+'</button>').join('')+'<button data-select="0">ALL</button><button id="touchJoin">JOIN +</button></div>'+heroes.map((h,i)=>{const id=i+1,button=(a,label,cls='')=>'<button class="'+cls+'" data-player="'+id+'" data-action="'+a+'">'+label+'</button>';return '<div class="touchPanel" data-panel="'+id+'"><div class="touchTitle">P'+id+' '+h.name+'</div><div class="pad"><span></span>'+button(2,'▲')+'<span></span>'+button(0,'◀')+'<span></span>'+button(1,'▶')+'<span></span>'+button(3,'▼')+'<span></span></div><div class="actions">'+button(4,'HIT','attack')+button(6,'JUMP','jump')+button(5,'PUCK','puck')+button(7,'DODGE','dodge')+'</div></div>'}).join('');
+   mobile.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{clear();all=b.dataset.select==='0';if(!all)selected=Number(b.dataset.select);refresh()});
+   mobile.querySelector('#touchJoin').onclick=()=>{const p=add();if(p){selected=p.id;all=false;refresh()}};
+   mobile.querySelectorAll('[data-action]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='mouse'&&e.button!==0)return;b.setPointerCapture(e.pointerId);touch.set(e.pointerId,{id:Number(b.dataset.player),action:Number(b.dataset.action),button:b});b.classList.add('pressed')});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{const old=touch.get(e.pointerId);touch.delete(e.pointerId);if(old&&![...touch.values()].some(x=>x.button===old.button))old.button.classList.remove('pressed')});b.addEventListener('contextmenu',e=>e.preventDefault())});
+  }
+  refresh();return {poll,held,refresh,clear};
+ }
+ return {heroes,maps,read,write,go,sprite,attach};
+})();
