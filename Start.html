@@ -22,7 +22,7 @@ button{font-family:inherit}button:focus-visible,.floor:focus-visible{outline:3px
 <body><main class="shell">
 <section class="panel" aria-label="Main game menu">
 <img class="logo" src="10Klogo.png" alt="10K HOURS: The Air Hockey Quest">
-<p class="edition">DEMO V1.0</p>
+<p class="edition">DEMO V1.1 RC</p>
 <div class="menu" aria-label="Game options">
 <button id="resume" hidden><b>▶ RESUME CURRENT GAME</b><small>Return to the action</small></button>
 <button id="newGame" class="primary"><b>▶ START NEW GAME</b><small>Begin at the 7•6 Clubhouse</small></button>
@@ -51,26 +51,34 @@ button{font-family:inherit}button:focus-visible,.floor:focus-visible{outline:3px
 <button class="floor" data-level="1" style="--l:16.6%;--t:81.1%;--w:64.2%;--h:12.1%" aria-label="Play Level 1, 7•6 Clubhouse"><span>PLAY ▶</span></button>
 </div><footer class="worldfooter"><strong>THE ROAD TO 10,000 HOURS</strong><span>Floors 4–7 under construction</span></footer>
 </section>
-</main><script src="save.js"></script><script>
+</main><script src="arcade.js"></script><script src="save.js"></script><script>
 (()=> {
  const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),embedded=window.parent!==window,active=embedded&&q.get('active')==='1',origin=location.origin==='null'?'*':location.origin;
  const say=s=>$('status').textContent=s;
- function refresh(){const data=GameSave.local(),card=$('savecard');card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Start a game to create a checkpoint, or import a save file.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
+ function refresh(){const data=GameSave.local(),card=$('savecard');card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · $'+s.coins+' · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Collect coins and sacks. The shop opens after Chicago.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
  function message(action){if(embedded)parent.postMessage({type:'10k-menu',action},origin)}
  function navigate(url){if(embedded)parent.postMessage({type:'10k-menu',action:'navigate',url},origin);else location.href=url}
- function start(level){if((active||GameSave.local())&&!confirm('Start a fresh game on this floor? This replaces the current local save.'))return;try{GameSave.clearRun();const data=GameSave.fresh(level);try{GameSave.store(data)}catch{}navigate(GameSave.launch(data))}catch(e){say(e.message||'Cannot start game. Enable browser storage.')}}
+ let pendingAction=null;
+ function confirmChoice(prompt,fn){
+  if(pendingAction)return;const panel=document.createElement('div');panel.className='levelsheet';panel.style.cssText='position:fixed;z-index:99;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,400px);box-shadow:0 0 0 200vh #090510bb';panel.textContent=prompt;
+  const yes=document.createElement('button'),no=document.createElement('button');yes.textContent='CONFIRM';no.textContent='CANCEL';
+  panel.append(yes,no);document.querySelector('.panel').prepend(panel);pendingAction=panel;
+  const close=()=>{pendingAction=null;panel.remove();$('newGame').focus()};
+  yes.onclick=()=>{close();fn()};no.onclick=close;no.focus();
+ }
+ function start(level,accepted=false){if(!accepted&&(active||GameSave.local()))return confirmChoice('Replace the local save with a fresh game?',()=>start(level,true));try{GameSave.clearRun();const data=GameSave.fresh(level);try{GameSave.store(data)}catch{}navigate(GameSave.launch(data))}catch(e){say(e.message||'Cannot start game. Enable browser storage.')}}
  $('newGame').onclick=()=>start(1);$('levelSelect').onclick=()=>{$('levelsheet').hidden=!$('levelsheet').hidden;if(!$('levelsheet').hidden)$('levelsheet').querySelector('button').focus()};
  document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>start(Number(b.dataset.level)));
- $('loadGame').onclick=()=>{const data=GameSave.local();if(!data)return;if(active&&!confirm('Load the saved game and leave the current session?'))return;try{navigate(GameSave.launch(data))}catch(e){say(e.message)}};
+ $('loadGame').onclick=()=>{const data=GameSave.local();if(!data)return;if(active)return confirmChoice('Leave this session and load your save?',()=>navigate(GameSave.launch(data)));try{navigate(GameSave.launch(data))}catch(e){say(e.message)}};
  $('importGame').onclick=()=>$('saveFile').click();$('saveFile').onchange=async()=>{const file=$('saveFile').files[0];$('saveFile').value='';if(!file)return;try{const data=await GameSave.importFile(file);if((active||GameSave.local())&&!confirm('Import this save and replace the current local save?'))return;try{GameSave.store(data)}catch{}navigate(GameSave.launch(data))}catch(e){say(e.message)}};
  $('exportGame').onclick=()=>{const data=GameSave.local();if(data)GameSave.download(data)};
  $('resume').hidden=!active;$('saveCurrent').hidden=!active;$('resume').onclick=()=>message('resume');$('saveCurrent').onclick=()=>message('save');
  addEventListener('message',e=>{if(e.source!==parent||(location.origin!=='null'&&e.origin!==location.origin)||e.data?.type!=='10k-save-result')return;say(e.data.message);refresh()});
  addEventListener('storage',refresh);addEventListener('keydown',e=>{if(e.key==='Escape'&&active)message('resume')});
- function buttons(){return [...document.querySelectorAll('.menu button,.levelsheet button,.floor')].filter(b=>!b.disabled&&!b.hidden&&b.getClientRects().length)}
+ function buttons(){if(pendingAction)return [...pendingAction.querySelectorAll("button")];return [...document.querySelectorAll('.menu button,.levelsheet button,.floor')].filter(b=>!b.disabled&&!b.hidden&&b.getClientRects().length)}
  function move(dir){let a=buttons(),i=a.indexOf(document.activeElement);a[(i<0?(dir>0?0:a.length-1):(i+dir+a.length)%a.length)]?.focus()}
  addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault();move(['ArrowDown','ArrowRight'].includes(e.key)?1:-1)}});
- let last={};function gamepad(){try{for(const gp of navigator.getGamepads?.()||[]){if(!gp)continue;let prev=last[gp.index]||{},a=gp.axes||[],prevNow={down:gp.buttons[13]?.pressed||gp.buttons[15]?.pressed||a[1]>.55||a[0]>.55,up:gp.buttons[12]?.pressed||gp.buttons[14]?.pressed||a[1]<-.55||a[0]<-.55,ok:gp.buttons[0]?.pressed,back:gp.buttons[1]?.pressed};if(prevNow.down&&!prev.down)move(1);if(prevNow.up&&!prev.up)move(-1);if(prevNow.ok&&!prev.ok)(document.activeElement?.tagName==='BUTTON'?document.activeElement:$('newGame')).click();if(prevNow.back&&!prev.back&&active)message('resume');last[gp.index]=prevNow}}catch{}requestAnimationFrame(gamepad)}
+ let last={};function gamepad(){try{for(const gp of Arcade.pads()||[]){if(!gp)continue;let prev=last[gp.index]||{},a=gp.axes||[],prevNow={down:gp.buttons[13]?.pressed||gp.buttons[15]?.pressed||a[1]>.55||a[0]>.55,up:gp.buttons[12]?.pressed||gp.buttons[14]?.pressed||a[1]<-.55||a[0]<-.55,ok:gp.buttons[0]?.pressed,back:gp.buttons[1]?.pressed};if(prevNow.down&&!prev.down)move(1);if(prevNow.up&&!prev.up)move(-1);if(prevNow.ok&&!prev.ok)(document.activeElement?.tagName==='BUTTON'?document.activeElement:$('newGame')).click();if(prevNow.back&&!prev.back){if(pendingAction)pendingAction.lastChild.click();else if(active)message('resume')};last[gp.index]=prevNow}}catch{}requestAnimationFrame(gamepad)}
  refresh();requestAnimationFrame(gamepad);$('newGame').focus({preventScroll:true});
 })();
 </script></body></html>

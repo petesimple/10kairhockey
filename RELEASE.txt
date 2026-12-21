@@ -1,0 +1,54 @@
+10K HOURS | Demo 1.1 release candidate
+=======================================
+WEB
+Copy all HTML, JS and PNG files together to the root of your GitHub Pages
+project. Keep the case of every name. Preserve your license and README.
+The RetroPie folder is optional for the website. Reload the site after deploy.
+Make a backup of your current save before switching releases.
+
+GAME
+16 pickups per floor, including three sacks. Each coin gives 1 to 5 and each
+sack 12 to 30. The first player to touch a pickup gets the money. Wallets are
+shown with $ beside scores. Restart rolls back to floor entry. Manual saves
+preserve remaining pickups. Existing saves load with a zero wallet and older
+midlevel saves will gain pickups on restart or the next floor.
+Beat both Puck Buddies and press A or Visit the Stairway Shop. The Half Step
+opens only after Chicago. Pick a player and buy each item once. First aid
+restores up to 35 HP, gold grip raises the mallet tier by one (max 3), and
+the VIP puck adds a cosmetic crown at the shop. Purchases are saved in the
+local slot. Download a backup to move between devices. Head Upstairs ends
+the demo at the rope. Load Game returns to the shop. Levels 4 through 7
+remain closed. The next release will need to consume the shop inventory.
+
+RETROPIE PORT
+Extract the ZIP into a temporary folder on the Pi. From that folder run
+  bash RetroPie/install.sh
+Restart EmulationStation, then launch 10K Air Hockey under Ports.
+The launcher backs up the previous launcher and copies the game into
+~/RetroPie/roms/ports/10KHours. Requires Python 3, Chromium, a running
+graphical desktop session and permission to read /dev/input/js*.
+If using console-only RetroPie, launch a desktop session first. No root
+or network connection required. Quit Chromium with Alt+F4.
+The port uses its own Chromium profile and loopback address so previous
+web saves need to be downloaded and imported. The backend listens only
+on 127.0.0.1:8765 and stops when the browser exits. If another service
+uses that port the launcher will exit.
+Controller: D pad or left stick, A confirm/jump, X strike, B puck, Y dodge,
+Select pause, Start join. Use the first pad before keyboard movement to
+take P1. For a keyboard P1, move first and then press Start on a second pad.
+Use A to continue after wins or skip cutscenes. Use B for replay in cutscenes.
+A USB keyboard is useful for troubleshooting. The bridge reads up to four
+Linux joystick devices, with browser Gamepad API fallback when none are found.
+It reads Linux mappings directly, independent of RetroArch. For a nonstandard
+pad, create ~/RetroPie/roms/ports/10KHours/RetroPie/mapping.json
+Example for js0 swapping physical buttons 0 and 1:
+  {"0":{"0":1,"1":0}}
+Keys are Linux button numbers, values are standard Gamepad indices
+(A=0 B=1 X=2 Y=3 Select=8 Start=9 Up=12 Down=13 Left=14 Right=15).
+Check /pads in the local browser while the launcher is running for diagnostics.
+
+QA
+Simulated four-player pickups and floor wins, both transition skips, shop,
+save reload, insufficient funds, duplicate purchases, joystick conversion
+and local HTTP endpoints tested. No physical Pi/controller or live site
+verification. Before publishing, play through on the target cabinet.

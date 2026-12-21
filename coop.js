@@ -15,7 +15,7 @@ window.Coop=(()=>{
  ];
  const actions=['left','right','up','down','strike','puck','jump','dodge'];
  const num=(v,d,min,max)=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?d:Math.max(min,Math.min(max,Math.trunc(Number(v))));
- const clean=(p,id)=>({id,score:num(p?.score,0,0,99999999),hp:num(p?.hp,100,0,100),upgrade:num(p?.upgrade,0,0,9),pad:Number.isInteger(p?.pad)&&p.pad>=0?p.pad:null,padId:typeof p?.padId==='string'?p.padId:''});
+ const clean=(p,id)=>({id,coins:num(p?.coins,0,0,999999),score:num(p?.score,0,0,99999999),hp:num(p?.hp,100,0,100),upgrade:num(p?.upgrade,0,0,9),pad:Number.isInteger(p?.pad)&&p.pad>=0?p.pad:null,padId:typeof p?.padId==='string'?p.padId:''});
  function read(level){
   let saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY)||sessionStorage.getItem(OLD)||'null')}catch{}
   if(Number(saved?.nextLevel)!==level)saved=null;
@@ -23,14 +23,14 @@ window.Coop=(()=>{
   const ids=fromURL?(q.get('roster')||[1,2,3,4].filter(i=>q.has('p'+i)).join(',')).split(',').map(Number):saved?.players?.map((p,i)=>Number(p.id??i+1))||[1];
   const valid=[...new Set(ids.filter(i=>Number.isInteger(i)&&i>=1&&i<=4))].sort((a,b)=>a-b);
   if(!valid.length)valid.push(1);
-  const players=valid.map(id=>{const old=saved?.players?.find((p,i)=>Number(p.id??i+1)===id);return clean(fromURL?{...old,score:q.get('p'+id),hp:q.get('h'+id),upgrade:q.get('u'+id)}:old,id)});
+  const players=valid.map(id=>{const old=saved?.players?.find((p,i)=>Number(p.id??i+1)===id);return clean(fromURL?{...old,coins:q.get('c'+id)??old?.coins,score:q.get('p'+id),hp:q.get('h'+id),upgrade:q.get('u'+id)}:old,id)});
   return {version:2,nextLevel:level,players,hours:num(fromURL?q.get('hours'):saved?.hours,124,0,99999999)};
  }
  function write(data){try{sessionStorage.setItem(KEY,JSON.stringify(data));sessionStorage.removeItem(OLD)}catch{}}
  function go(target,level,players,hours){
   const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999)};
   write(data);const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours});
-  for(const p of data.players){q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade)}
+  for(const p of data.players){q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade)}
   location.href=target+'?'+q.toString();
  }
  function sprite(ctx,atlas,id,frame,state,x,y,w,h,flip=false){
@@ -51,26 +51,30 @@ window.Coop=(()=>{
    onUpdate?.();
   }
   function poll(){
-   let gamepads=[];try{gamepads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{}
+   let gamepads=[];try{gamepads=Array.from(Arcade.pads()||[]).filter(Boolean)}catch{}
    pads.clear();for(const gp of gamepads)pads.set(gp.index,gp);
    for(const gp of gamepads){
     const start=!!gp.buttons[9]?.pressed;const previous=startHeld.get(gp.index)||false;
     if(start&&!previous){
      const existing=getPlayers().find(p=>p.pad===gp.index&&(!p.padId||p.padId===gp.id));
-     if(claimP1&&player(1)){if(existing&&existing.id!==1){existing.pad=null;existing.padId=''}player(1).pad=gp.index;player(1).padId=gp.id;claimP1=false;refresh()}
+     if((claimP1||(!existing&&player(1)?.pad==null&&!window.keyboardPilot&&getPlayers().length===1))&&player(1)){if(existing&&existing.id!==1){existing.pad=null;existing.padId=''}player(1).pad=gp.index;player(1).padId=gp.id;claimP1=false;refresh()}
      else if(!existing){const reconnect=getPlayers().find(p=>p.pad!=null&&!pads.has(p.pad)&&p.padId===gp.id);if(reconnect){reconnect.pad=gp.index;refresh()}else add(next(),gp)}
     }startHeld.set(gp.index,start);
    }
    for(const i of startHeld.keys())if(!pads.has(i))startHeld.delete(i);
   }
   function held(p,a){
+   if(p.id===1&&p.pad==null&&!window.keyboardPilot){
+    const first=[...pads.values()].find(g=>!getPlayers().some(q=>q.pad===g.index)&&(g.buttons.slice(0,4).some(b=>b.pressed)||g.buttons.slice(12,16).some(b=>b.pressed)||g.axes.slice(0,2).some(v=>Math.abs(v)>.4)));
+    if(first){p.pad=first.index;p.padId=first.id;refresh()}
+   }
    if(keyboard.has(maps[p.id-1][a])||[...touch.values()].some(x=>x.id===p.id&&x.action===a))return true;
    const gp=pads.get(p.pad);if(!gp||(p.padId&&gp.id!==p.padId))return false;
    const b=i=>!!gp.buttons[i]?.pressed, x=gp.axes[0]||0,y=gp.axes[1]||0;
    return [x<-.35||b(14),x>.35||b(15),y<-.35||b(12),y>.35||b(13),b(2),b(1),b(0),b(3)||b(5)][a];
   }
   function clear(){keyboard.clear();for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
-  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();keyboard.add(e.code)}});
+  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();if(maps[0].includes(e.code))window.keyboardPilot=true;keyboard.add(e.code)}});
   addEventListener('keyup',e=>keyboard.delete(e.code));addEventListener('blur',clear);addEventListener('pagehide',clear);
   if(root){root.querySelector('#joinNext').onclick=()=>add();root.querySelector('#claimP1').onclick=()=>{claimP1=!claimP1;refresh()}}
   if(mobile){

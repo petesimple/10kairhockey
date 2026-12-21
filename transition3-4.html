@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>10K HOURS | The Halfway House</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e091b;color:#fff1cd;font: bold 16px monospace;min-height:100dvh;display:grid;place-items:center}main{width:min(100%,1100px);padding:10px}canvas{width:100%;display:block;image-rendering:pixelated;border:3px solid #ab609f}nav,section{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button{font:inherit;border:2px solid #845785;background:#241732;color:white;padding:12px;cursor:pointer;flex:auto}button:hover,button:focus-visible,[aria-pressed=true]{border-color:#ffdc71;color:#ffdc71;background:#48264d;outline:0}button:focus-visible{box-shadow:inset 0 0 0 2px #fff}small{display:block;color:#b7f1ef;margin-top:5px}#msg{min-height:2.5em;color:#ffe091;margin:8px 0}#finish{color:#ffda83}#help{font:13px monospace;color:#c4aecf} [hidden]{display:none!important}@media(max-width:650px){button{font-size:13px;padding:9px}main{padding:4px}#msg{font-size:14px}}
+</style>
+<main><canvas id="shop" width="960" height="420" aria-label="A striped storefront on the stairs to Idaho. Brass posts and a velvet rope block the next four floors."></canvas>
+<nav id="party"></nav><section id="goods"></section><p role="status" id="msg"></p><nav><button id="finish">HEAD UPSTAIRS ▶</button><button id="backup">DOWNLOAD SAVE</button><button id="home">TITLE SCREEN</button></nav><div id="help">Choose a player, then an item. Arrows or D pad to move • Enter or A to select • Purchases save automatically.</div></main>
+<script src="arcade.js"></script><script src="coop.js"></script><script src="save.js"></script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),g=$('shop').getContext('2d'),atlas=new Image();atlas.src='party.png';g.imageSmoothingEnabled=false;
+ const data=GameSave.take(3)||GameSave.local(),valid=data?.level===3&&data.scene?.win&&data.shop;
+ const party=valid?data.scene.players:[],stock=[['First aid kit',8,'Restore 35 HP'],['Gold grip',15,'Upgrade mallet by 1'],['VIP puck',24,'Wear a gold crown']];
+ let active=0,arrive=performance.now(),exitAt=valid&&data.shop.finished?-5000:null;
+ const say=s=>$('msg').textContent=s;
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+ function text(s,x,y,size,c='#ffe78b'){g.font='bold '+size+'px monospace';g.textAlign='center';g.fillStyle='#130b20';g.fillText(s,x+2,y+3);g.fillStyle=c;g.fillText(s,x,y)}
+ function post(x,y){rect(x-18,y-6,36,6,'#875327');rect(x-11,y-10,22,5,'#ffde87');rect(x-6,y-82,12,72,'#ac632c');rect(x-3,y-82,4,71,'#ffe89a');rect(x-12,y-98,24,18,'#e59a36');rect(x-8,y-102,16,25,'#ffbd50');rect(x-6,y-99,7,6,'#fff4af')}
+ function draw(now){
+  const elapsed=(now-arrive)/1000,finish=exitAt!==null,travel=finish?Math.min(1,(now-exitAt)/1300):0;
+  rect(0,0,960,420,'#180f28');
+  for(let j=0;j<16;j++)for(let i=-1;i<17;i++){const x=i*64+j%2*32,y=j*25;rect(x,y,61,22,['#3b223a','#42233f','#492642'][(i+j+3)%3]);rect(x+4,y+2,36,2,'#56304a')}
+  rect(0,335,960,85,'#312139');for(let j=0;j<5;j++)rect(0,339+j*20,960,2,'#614058');
+  for(let i=0;i<9;i++){let x=540+i*50,y=366-i*21;rect(x,y,52,420-y,'#634359');rect(x,y,52,5,'#f0b389');rect(x,y+6,52,10,'#916178');rect(x,y+20,52,5,'#42263e')}
+  rect(34,26,485,310,'#190f25');rect(42,34,469,76,'#eb9e55');rect(48,40,457,62,'#29162b');text('THE HALF STEP',277,82,43);
+  for(let i=0;i<15;i++){const x=28+i*33,c=i%2?'#ffcf93':'#b82856';rect(x,112,33,42,c);rect(x+4,154,25,8,c);rect(x,115,33,4,i%2?'#fff4b8':'#ff6082')}
+  rect(58,174,434,99,'#513449');rect(64,180,422,87,'#251c35');
+  for(let i=0;i<3;i++){
+   let x=136+i*140;rect(x-58,245,116,8,'#ba774d');rect(x-58,244,116,3,'#ffe5a5');
+   if(!i){rect(x-25,198,50,39,'#f7e6be');rect(x-17,192,34,7,'#d7ad90');rect(x-5,202,10,30,'#d6375c');rect(x-15,212,30,10,'#d6375c')}
+   if(i===1){rect(x-31,222,62,12,'#b26926');rect(x-28,219,56,10,'#ffd358');rect(x-11,195,22,26,'#ffda6b');rect(x-7,196,6,19,'#fff5b1')}
+   if(i===2){rect(x-29,210,58,20,'#941350');rect(x-24,205,48,19,'#fa469c');text('VIP',x,220,15)}
+   text('$'+stock[i][1],x,282,19)
+  }
+  rect(39,296,472,40,'#9c4b47');rect(30,294,488,8,'#ffc78c');for(let i=0;i<12;i++)rect(43+i*39,305,34,26,'#78353c');
+  rect(557,34,368,112,'#110e24');rect(562,39,358,102,'#764065');rect(565,42,352,96,'#211830');
+  text(finish?'THANKS FOR PLAYING!':'NEXT STOP',741,73,22,'#6bf2e4');text(finish?'FLOORS 4 TO 7':'IDAHO POTATO GAMES',741,102,24);text(finish?'COMING SOON':'LEVEL 4  ↗',741,127,16,'#ffa6ca');
+  party.forEach((p,i)=>{let x=94+i*110-Math.max(0,1-elapsed/1.2)*410+travel*(459-i*49),y=406-6*(i%2)-travel*(43+i*24);const moving=elapsed<1.2||finish&&travel<1;
+   if(atlas.naturalWidth)Coop.sprite(g,atlas,p.id,Math.floor(now/(moving?100:300))%4,moving?1:0,x,y,82,96);
+   if(data.shop.items[p.id-1]?.includes(2)){rect(x-16,y-111,32,9,'#ffcd43');for(let k=-1;k<=1;k++)rect(x+k*13-3,y-118,6,8,'#ffe783')}
+   if(active===i&&!finish&&!data.shop.items[p.id-1]?.includes(2))text('▼',x,y-99,17,Coop.heroes[p.id-1].color);
+  });
+  for(let i=0;i<=150;i++){let x=754+i,y=204-65*i/150+34*Math.sin(i*Math.PI/150);rect(x,y,3,16,'#510d28');rect(x,y,3,11,'#cc2146');rect(x,y,3,3,'#ff6782')}
+  post(754,282);post(904,219);
+  requestAnimationFrame(draw)
+ }
+ function button(root,label,detail,fn){let b=document.createElement('button');b.textContent=label;let sm=document.createElement('small');sm.textContent=detail;b.append(sm);b.onclick=fn;root.append(b);return b}
+ function render(){
+  $('party').replaceChildren();$('goods').replaceChildren();
+  if(!valid){say('Beat the Puck Buddies in Chicago to open the shop.');$('finish').hidden=$('backup').hidden=true;return}
+  party.forEach((p,i)=>{const b=button($('party'),'P'+p.id+' '+Coop.heroes[p.id-1].name+'  $'+p.coins,p.hp+' HP  •  MALLET +'+p.upgrade,()=>{active=i;render();$('party').children[i].focus();say('Shopping for '+Coop.heroes[p.id-1].name)});b.setAttribute('aria-pressed',i===active)});
+  const p=party[active],owned=data.shop.items[p.id-1];
+  stock.forEach(([label,cost,info],i)=>button($('goods'),label+'  $'+cost,owned.includes(i)?'Purchased':info,()=>{
+   if(owned.includes(i))return say('Already purchased by this player.');
+   if(p.coins<cost)return say('You need '+(cost-p.coins)+' more coins.');
+   if(i===0&&p.hp>=100||i===1&&p.upgrade>=3)return say('Already at maximum. Your coins are safe.');
+   const old={...p};p.coins-=cost;owned.push(i);if(i===0)p.hp=Math.min(100,p.hp+35);if(i===1)p.upgrade++;
+   try{data.savedAt=new Date().toISOString();GameSave.store(data)}catch{Object.assign(p,old);owned.pop();return say('Could not save. Purchase canceled.')}
+   render();$('goods').children[i].focus();say(label+' saved for '+Coop.heroes[p.id-1].name+'. Balance $'+p.coins)
+  }));
+  $('goods').hidden=data.shop.finished;$('finish').textContent=data.shop.finished?'RETURN TO SHOP':'HEAD UPSTAIRS ▶';
+ }
+ $('home').onclick=()=>location.href='index.html';$('backup').onclick=()=>GameSave.download(data);
+ $('finish').onclick=()=>{data.shop.finished=!data.shop.finished;try{GameSave.store(data)}catch{data.shop.finished=!data.shop.finished;return say('Could not save progress.')}exitAt=data.shop.finished?performance.now():null;render();say(data.shop.finished?'The potatoes are still baking. Your team and gear are saved for the next release.':'Welcome back to the counter.')};
+ function move(k){const list=[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length),i=list.indexOf(document.activeElement);if(k==='ok')return (list[i]||list[0])?.click();if(['left','up','right','down'].includes(k))list[(i+list.length+(['up','left'].includes(k)?-1:1))%list.length]?.focus()}
+ addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();move(e.key.slice(5).toLowerCase())}});Arcade.edge(move);
+ if(valid)say(data.shop.finished?'The potatoes are still baking. Thanks for playing!':'Spend your coins here. Each item is available once per player.');
+ render();requestAnimationFrame(draw);document.querySelector('button:not([hidden])')?.focus()
+})();
+</script></html>
