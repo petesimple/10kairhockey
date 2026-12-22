@@ -2,10 +2,10 @@
 window.Coop=(()=>{
  const KEY='tenkhours_run_v2',OLD='tenkhours_run_v1';
  const heroes=[
- {name:'JAX',skin:'#c98753',hair:'#432322',outfit:'#32b7eb',trim:'#fff0d2',color:'#51dfff',atlas:0,filter:'none'},
- {name:'MIRA',skin:'#d59b72',hair:'#ef5eac',outfit:'#a13bc8',trim:'#ffdb75',color:'#e594ff',atlas:1,filter:'none'},
- {name:'NOVA',skin:'#c98753',hair:'#432322',outfit:'#36c998',trim:'#fff0d2',color:'#73f6a0',atlas:0,filter:'hue-rotate(315deg)'},
- {name:'ROXY',skin:'#d59b72',hair:'#ef5eac',outfit:'#e15b72',trim:'#ffdb75',color:'#ff9e73',atlas:1,filter:'hue-rotate(75deg)'}
+ {name:'Barb',skin:'#c98753',hair:'#432322',outfit:'#32b7eb',trim:'#fff0d2',color:'#51dfff',atlas:0,filter:'none'},
+ {name:'Pat',skin:'#d59b72',hair:'#ef5eac',outfit:'#a13bc8',trim:'#ffdb75',color:'#e594ff',atlas:1,filter:'none'},
+ {name:'Niki',skin:'#c98753',hair:'#432322',outfit:'#36c998',trim:'#fff0d2',color:'#73f6a0',atlas:0,filter:'hue-rotate(315deg)'},
+ {name:'Jeorgia',skin:'#d59b72',hair:'#ef5eac',outfit:'#e15b72',trim:'#ffdb75',color:'#ff9e73',atlas:1,filter:'hue-rotate(75deg)'}
  ];
  const maps=[
  ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','Space','KeyE'],

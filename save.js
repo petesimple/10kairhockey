@@ -3,7 +3,7 @@
  const LOCAL='tenkhours_save_v1',PENDING='tenkhours_restore_v1',FORMAT='10K HOURS SAVE',VERSION=1;
  const levels=['','7•6 Clubhouse','Super Rad Bar & Games','Chicago Bowling Alley','Idaho Potato State Games','Photon Blitz','State Event','World Championship'];
  const files=['','LVL1.html','LVL2.html','LVL3.html'];
- const PROFILE='tenkhours_characters_v1',defaults=['JAX','MIRA','NOVA','ROXY'];
+ const PROFILE='tenkhours_characters_v1',defaults=['Barb','Pat','Niki','Jeorgia'];
  const cleanName=(name,id)=>typeof name==='string'&&name.trim()?Array.from(name.trim().replace(/[\x00-\x1f\x7f]/g,'')).slice(0,12).join('')||defaults[id-1]:defaults[id-1];
  const profileId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v)?v:'';
  const clears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3].includes(n)))].sort():[];
