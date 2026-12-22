@@ -8,7 +8,15 @@
 <script>
 (()=>{
  const $=id=>document.getElementById(id),g=$('shop').getContext('2d'),atlas=new Image();atlas.src='party.png';g.imageSmoothingEnabled=false;
- const data=GameSave.take(3)||GameSave.local(),valid=data?.level===3&&data.scene?.win&&data.shop;
+ // A pre-patch Level 3 victory save is also a valid shop checkpoint.
+ const pending=GameSave.take(3),local=GameSave.local();
+ const cleared=v=>v?.level===3&&v.scene?.win;
+ const data=cleared(pending)?pending:cleared(local)?local:null;
+ const valid=!!data;
+ if(valid&&!data.shop){
+  data.shop={items:[[],[],[],[]],finished:false};
+  try{GameSave.store(data)}catch{}
+ }
  const party=valid?data.scene.players:[],stock=[['First aid kit',8,'Restore 35 HP'],['Gold grip',15,'Upgrade mallet by 1'],['VIP puck',24,'Wear a gold crown']];
  let active=0,arrive=performance.now(),exitAt=valid&&data.shop.finished?-5000:null;
  const say=s=>$('msg').textContent=s;

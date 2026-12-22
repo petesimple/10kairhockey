@@ -32,7 +32,7 @@ const LEVEL=3,DIR=1;
  function reset(){
   if(players.length){for(const p of players){const saved=checkpoint.players.find(q=>q.id===p.id);if(saved){saved.pad=p.pad;saved.padId=p.padId}else checkpoint.players.push({id:p.id,score:0,hp:100,upgrade:0,pad:p.pad,padId:p.padId})}}
   players=checkpoint.players.map((p,i)=>makePlayer({...p,hp:Math.max(1,p.hp)},100+DIR*i*45,390+i*32));
-  players.forEach(p=>p.x=clamp(p.x,45,W-45));enemies=[];pucks=[];fx=[];drops=[];Loot.seed(drops,DIR);camera=DIR<0?W-960:0;t=0;stage=0;spawned=0;bossSpawn=false;win=false;over=false;shake=0;notice='LEVEL 3: CHICAGO BOWLING ALLEY  •  GO RIGHT!';noticeTime=200;
+  players.forEach(p=>p.x=clamp(p.x,45,W-45));enemies=[];pucks=[];fx=[];drops=[];Loot.seed(drops,DIR);camera=DIR<0?W-960:0;t=0;stage=0;spawned=0;bossSpawn=false;win=false;over=false;victoryAt=null;shopLeaving=false;shopError=false;shake=0;notice='LEVEL 3: CHICAGO BOWLING ALLEY  •  GO RIGHT!';noticeTime=200;
   const next=document.getElementById('nextLevel');if(next){next.hidden=true;next.style.display='none'}
   controls?.clear();controls?.refresh();
  }
@@ -130,11 +130,28 @@ function draw(){g.save();if(shake)g.translate(Math.round(rnd(-shake,shake)),Math
 let actors=[...enemies,...players].sort((a,b)=>a.y-b.y);for(let a of actors){if(a.z>0){let sx=Math.round(a.x-camera),sy=Math.round(a.y);rect(sx-19,sy-2,38,5,'#1c0e3399');rect(sx-12,sy-1,24,3,'#6b478b88')}if(a.id){if(a.hp>0){drawHeroSprite(a);txt("P"+a.id,Math.round(a.x-camera),Math.round(a.y-a.z-101),12,a.color,"center")}else{rect(a.x-camera-17,a.y-8,34,8,a.color);txt("P"+a.id+" KO",a.x-camera,a.y-17,12,a.color,"center")}}else drawEnemySprite(a)}for(let q of pucks){let x=q.x-camera;rect(x-10,q.y-5,20,10,q.enemy?(q.rainbow===undefined?'#ff739b':['#bca5ff','#76d9ff','#ffe19a','#f48dbb','#9ef4d2'][q.rainbow]):'#eefaff');rect(x-6,q.y-8,12,5,q.enemy?'#ffd9de':'#8ae6ff');rect(x-20*Math.sign(q.vx),q.y-2,9,4,q.enemy?'#ff6688':'#6ceaff')}for(let f of fx)rect(f.x-camera,f.y,Math.max(2,f.life/6),Math.max(2,f.life/6),f.color);g.restore();
 // HUD
 rect(0,0,960,76,'#0d091b');for(let id=1;id<=4;id++){const p=players.find(p=>p.id===id),x=8+(id-1)*169;rect(x,8,160,60,'#211630');if(!p){txt('P'+id+'  JOIN',x+9,30,15,'#a79bb6');txt('M / START',x+9,53,12,'#9f8ab5');continue}txt('P'+id+' '+p.name,x+8,24,16,p.color);rect(x+8,31,144,10,'#392346');rect(x+9,32,142*p.hp/100,8,p.hp<30?'#f04d67':'#66ef59');txt(String(p.score).padStart(6,'0'),x+8,58,13,'#f4d3ff');txt('$'+p.coins,x+72,58,12,'#ffdb55');if(p.upgrade)txt('+'+p.upgrade,x+132,58,12,'#ffe87d');if(p.hp<=0)txt('KO',x+125,24,11,'#ff748c')}
- txt('10K HOURS',818,23,24,'#ffe16b','center');txt('CHICAGO BOWLING ALLEY',818,43,12,'#ff99e3','center');txt('LVL 3  |  HOURS '+String(Math.floor(t/20)+checkpoint.hours).padStart(6,'0'),818,63,13,'#94f4ff','center');let bosses=enemies.filter(e=>e.type==='boss'||e.type==='buddy');if(bosses.length){rect(222,482,520,47,'#130b2ce8');txt('BOSSES: PUCK BUDDIES',245,502,17,'#ffe47b');rect(245,509,473,12,'#4d1b3d');rect(247,511,469*bosses.reduce((sum,e)=>sum+e.hp,0)/680,8,'#ff536c')}if(noticeTime>0){rect(195,88,570,38,'#120e2be8');txt(notice,480,114,19,'#ffe88a','center')}if(t<330){rect(235,445,490,28,'#150b2bdc');txt('GO RIGHT  ▶  JUMP  •  STRIKE  •  PUCK  •  DODGE',480,465,15,'#a7e9ff','center')}if(win||over){rect(155,170,650,200,'#100c28f5');rect(161,176,638,188,'#6d3ca5');rect(168,183,624,174,'#140d2b');txt(win?'CHICAGO CLEARED!':'GAME OVER',480,235,33,win?'#ffe17c':'#ff748c','center');txt(win?'THE PUCK BUDDIES ARE PUCKED!':'THE BOWLERS GOT YOU THIS TIME',480,278,20,'#a9e9ff','center');txt(win?'Press A or visit the Stairway Shop':'Press R or Restart to play again',480,325,17,'#fff','center')}}
+ txt('10K HOURS',818,23,24,'#ffe16b','center');txt('CHICAGO BOWLING ALLEY',818,43,12,'#ff99e3','center');txt('LVL 3  |  HOURS '+String(Math.floor(t/20)+checkpoint.hours).padStart(6,'0'),818,63,13,'#94f4ff','center');let bosses=enemies.filter(e=>e.type==='boss'||e.type==='buddy');if(bosses.length){rect(222,482,520,47,'#130b2ce8');txt('BOSSES: PUCK BUDDIES',245,502,17,'#ffe47b');rect(245,509,473,12,'#4d1b3d');rect(247,511,469*bosses.reduce((sum,e)=>sum+e.hp,0)/680,8,'#ff536c')}if(noticeTime>0){rect(195,88,570,38,'#120e2be8');txt(notice,480,114,19,'#ffe88a','center')}if(t<330){rect(235,445,490,28,'#150b2bdc');txt('GO RIGHT  ▶  JUMP  •  STRIKE  •  PUCK  •  DODGE',480,465,15,'#a7e9ff','center')}if(win||over){rect(155,170,650,200,'#100c28f5');rect(161,176,638,188,'#6d3ca5');rect(168,183,624,174,'#140d2b');txt(win?'CHICAGO CLEARED!':'GAME OVER',480,235,33,win?'#ffe17c':'#ff748c','center');txt(win?'THE PUCK BUDDIES ARE PUCKED!':'THE BOWLERS GOT YOU THIS TIME',480,278,20,'#a9e9ff','center');txt(win?(shopError?'Save failed. Select SHOP to retry.':'SHOP OPENS SHORTLY  •  ENTER / A TO SKIP'):'Press R or Restart to play again',480,325,17,'#fff','center')}}
 
-const shopButton=document.createElement('button');shopButton.id='nextLevel';shopButton.textContent='VISIT THE STAIRWAY SHOP ▶';shopButton.style.cssText='background:#ffdb66;color:#210f32;padding:14px';document.getElementById('game').after(shopButton);
- shopButton.onclick=()=>{if(!win)return;try{const v=saveSnapshot();v.shop={items:[[],[],[],[]],finished:false};GameSave.store(v);location.href=GameSave.launch(v)}catch(e){document.getElementById('saveStatus').textContent=e.message}};
- function syncNext(){shopButton.hidden=!win}Arcade.edge((key,gp)=>{
+const shopButton=document.createElement('button');shopButton.id='nextLevel';shopButton.textContent='VISIT THE STAIRWAY SHOP ▶';shopButton.style.cssText='background:#ffdb66;color:#210f32;padding:14px;width:100%;display:none';shopButton.hidden=true;document.getElementById('game').after(shopButton);
+ let victoryAt=null,shopLeaving=false,shopError=false;
+ function enterShop(){
+  if(!win||shopLeaving||gameMenu?.isOpen())return;
+  shopLeaving=true;
+  try{
+   const v=saveSnapshot();
+   // The durable local checkpoint is written first; the session copy is optional.
+   let url='transition3-4.html?resume=1';
+   try{url=GameSave.launch(v)}catch{}
+   location.href=url;
+  }catch(e){
+   shopLeaving=false;shopError=true;
+   document.getElementById('saveStatus').textContent='Could not save shop progress: '+e.message+' • Select SHOP to retry.';
+  }
+ }
+ shopButton.onclick=enterShop;
+ function syncNext(){shopButton.hidden=!win;shopButton.style.display=win?'block':'none'}
+ addEventListener('keydown',e=>{if(win&&!e.repeat&&!gameMenu?.isOpen()&&e.code==='Enter'){e.preventDefault();enterShop()}});
+ Arcade.edge((key,gp)=>{
  if(gameMenu?.isOpen())return;
  if(key==='select')gameMenu.open(true);
  if(key==='ok'&&win)document.getElementById('nextLevel')?.click();
@@ -142,7 +159,9 @@ const shopButton=document.createElement('button');shopButton.id='nextLevel';shop
 });
 function saveSnapshot(){
   const scene={players,enemies:enemies.filter(e=>e.hp>0),pucks:pucks.filter(p=>p.life>0).map(p=>({x:p.x,y:p.y,vx:p.vx,ownerId:p.owner?.id??null,life:p.life,enemy:p.enemy,rainbow:p.rainbow})),drops:drops.filter(d=>d.life>0),camera,t,stage,spawned,bossSpawn,win,over,sound};
-  return GameSave.store(GameSave.make(LEVEL,checkpoint,scene));
+  const data=GameSave.make(LEVEL,checkpoint,scene);
+  if(win)data.shop={items:[[],[],[],[]],finished:false};
+  return GameSave.store(data);
  }
  function restoreSnapshot(data){
   const sc=data.scene;if(!sc)return;
@@ -157,5 +176,19 @@ function saveSnapshot(){
  gameMenu=GameSave.mount({initial:initialMenu,save:saveSnapshot,onPause:()=>controls.clear(),onResume:()=>{controls.clear();controls.refresh()}});
  if(!initialMenu&&!restored&&!GameSave.local()){try{GameSave.checkpoint(LEVEL,players,checkpoint.hours)}catch{}}
  let last=0,savedVictory=!!restored?.scene?.win;
- function loop(ts){if(ts-last>=1000/60){if(!gameMenu.isOpen()){controls.poll();update();if(win&&!savedVictory){savedVictory=true;try{saveSnapshot();document.getElementById('saveStatus').textContent='FLOOR CLEARED • GAME SAVED'}catch{}}if(!win)savedVictory=false;}draw();syncNext();last=ts}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+ function loop(ts){
+  if(ts-last>=1000/60){
+   if(!gameMenu.isOpen()&&!document.hidden){
+    controls.poll();update();
+    if(win){
+     if(victoryAt===null)victoryAt=ts;
+     if(!savedVictory){savedVictory=true;try{saveSnapshot();document.getElementById('saveStatus').textContent='FLOOR CLEARED • GAME SAVED'}catch{}}
+     if(!shopError&&ts-victoryAt>=2500)enterShop();
+    }else{savedVictory=false;victoryAt=null}
+   }else if(win){victoryAt=null}
+   draw();syncNext();last=ts;
+  }
+  requestAnimationFrame(loop);
+ }
+ requestAnimationFrame(loop);
  </script></html>
