@@ -42,21 +42,21 @@ button{font-family:inherit}button:focus-visible,.floor:focus-visible{outline:3px
 <section class="world" aria-label="Seven floor world map">
 <div class="map" id="map">
 <img src="10KQuest.png" alt="Seven floor air hockey championship tower">
-<div class="mapNote"><span>WORLD MAP</span><small>3 OF 7 FLOORS OPEN</small></div>
+<div class="mapNote"><span>WORLD MAP</span><small>4 OF 7 FLOORS BUILT</small></div>
 <div class="facade" style="--l:28.8%;--t:12.7%;--w:45.6%;--h:8.7%" aria-label="Level 7, under construction"><div class="sign">LEVEL 7<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
 <div class="facade" style="--l:26.4%;--t:24.1%;--w:49.3%;--h:9.1%" aria-label="Level 6, under construction"><div class="sign">LEVEL 6<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
 <div class="facade" style="--l:24.4%;--t:35%;--w:52.2%;--h:9.4%" aria-label="Level 5, under construction"><div class="sign">LEVEL 5<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
-<div class="facade" style="--l:22.4%;--t:46.6%;--w:55.4%;--h:9.6%" aria-label="Level 4, under construction"><div class="sign" id="fourStatus">LEVEL 4<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
+<button id="fourStatus" class="floor" data-level="4" style="--l:22.4%;--t:46.6%;--w:55.4%;--h:9.6%" aria-label="Level 4, Idaho Potato State Games"><span>LOCKED</span></button>
 <button class="floor" data-level="3" style="--l:20.9%;--t:57.5%;--w:57.7%;--h:10.2%" aria-label="Play Level 3, Chicago Bowling Alley"><span>PLAY ▶</span></button>
 <button class="floor" data-level="2" style="--l:19%;--t:69.2%;--w:60.5%;--h:10.1%" aria-label="Play Level 2, Super Rad"><span>PLAY ▶</span></button>
 <button class="floor" data-level="1" style="--l:16.6%;--t:81.1%;--w:64.2%;--h:12.1%" aria-label="Play Level 1, 7•6 Clubhouse"><span>PLAY ▶</span></button>
-</div><footer class="worldfooter"><strong>THE ROAD TO 10,000 HOURS</strong><span>Floors 4–7 under construction</span></footer>
+</div><footer class="worldfooter"><strong>THE ROAD TO 10,000 HOURS</strong><span>Floors 5–7 under construction</span></footer>
 </section>
-</main><script src="arcade.js"></script><script src="save.js"></script><script>
+</main><script src="arcade.js?v=1.3.0"></script><script src="save.js?v=1.3.0"></script><script>
 (()=> {
  const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),embedded=window.parent!==window,active=embedded&&q.get('active')==='1',origin=location.origin==='null'?'*':location.origin;
  const say=s=>$('status').textContent=s;
- function refresh(){const data=GameSave.local(),card=$('savecard');$('fourStatus').textContent=data?.checkpoint.cleared.length===3?'LEVEL 4 · QUALIFIED · COMING SOON':'LEVEL 4 · CLEAR 1–3';card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · $'+s.coins+' · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Collect coins and sacks. The shop opens after Chicago.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
+ function refresh(){const data=GameSave.local(),card=$('savecard');$('fourStatus').innerHTML=GameSave.qualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–3</span>';card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · $'+s.coins+' · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Collect coins and sacks. The shop opens after Chicago.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
  function message(action){if(embedded)parent.postMessage({type:'10k-menu',action},origin)}
  function navigate(url){if(embedded)parent.postMessage({type:'10k-menu',action:'navigate',url},origin);else location.href=url}
  let pendingAction=null;

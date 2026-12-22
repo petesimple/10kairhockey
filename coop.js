@@ -16,7 +16,7 @@ window.Coop=(()=>{
  const actions=['left','right','up','down','strike','puck','jump','dodge'];
  const num=(v,d,min,max)=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?d:Math.max(min,Math.min(max,Math.trunc(Number(v))));
  const cleanName=(v,id)=>typeof v==='string'&&v.trim()?Array.from(v.trim().replace(/[\x00-\x1f\x7f]/g,'')).slice(0,12).join('')||heroes[id-1].name:heroes[id-1].name;
- const cleanClears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3].includes(n)))].sort():[];
+ const cleanClears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3,4].includes(n)))].sort():[];
  const clean=(p,id)=>({id,name:cleanName(p?.name,id),profileId:typeof p?.profileId==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(p.profileId)?p.profileId:'',coins:num(p?.coins,0,0,999999),score:num(p?.score,0,0,99999999),hp:num(p?.hp,100,0,100),upgrade:num(p?.upgrade,0,0,9),pad:Number.isInteger(p?.pad)&&p.pad>=0?p.pad:null,padId:typeof p?.padId==='string'?p.padId:''});
  function cleanBench(list,players=[]){return Array.isArray(list)?list.slice(0,4).filter(p=>p&&Number.isInteger(p.id)&&p.id>=1&&p.id<=4&&!players.some(a=>a.id===p.id)).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).map(p=>clean(p,p.id)):[]}
  function park(p,bench){const x=clean(p,p.id);if(!x.profileId)x.profileId=GameSave.newCharacter(p.id).profileId;GameSave.saveCharacters([x]);return [...bench.filter(a=>a.id!==p.id),x].sort((a,b)=>a.id-b.id)}
@@ -37,7 +37,7 @@ window.Coop=(()=>{
   const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared),bench:cleanBench(bench,players)};
   write(data);location.href=url(target,data)
  }
- function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(',')});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
+ function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.3.0'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
   for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade)}
   return target+'?'+q.toString();
  }

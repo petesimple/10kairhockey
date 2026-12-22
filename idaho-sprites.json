@@ -1,0 +1,89 @@
+{
+  "cellWidth": 220,
+  "cellHeight": 220,
+  "anchor": [
+    100,
+    213
+  ],
+  "scale": 3,
+  "rows": [
+    {
+      "row": 0,
+      "character": "tot",
+      "action": "idle",
+      "frames": 4
+    },
+    {
+      "row": 1,
+      "character": "tot",
+      "action": "walk",
+      "frames": 4
+    },
+    {
+      "row": 2,
+      "character": "tot",
+      "action": "attack",
+      "frames": 4
+    },
+    {
+      "row": 3,
+      "character": "tot",
+      "action": "hurt",
+      "frames": 4
+    },
+    {
+      "row": 4,
+      "character": "spud",
+      "action": "idle",
+      "frames": 4
+    },
+    {
+      "row": 5,
+      "character": "spud",
+      "action": "walk",
+      "frames": 4
+    },
+    {
+      "row": 6,
+      "character": "spud",
+      "action": "attack",
+      "frames": 4
+    },
+    {
+      "row": 7,
+      "character": "spud",
+      "action": "hurt",
+      "frames": 4
+    },
+    {
+      "row": 8,
+      "character": "boss",
+      "action": "idle",
+      "frames": 4
+    },
+    {
+      "row": 9,
+      "character": "boss",
+      "action": "walk",
+      "frames": 4
+    },
+    {
+      "row": 10,
+      "character": "boss",
+      "action": "attack",
+      "frames": 4
+    },
+    {
+      "row": 11,
+      "character": "boss",
+      "action": "hurt",
+      "frames": 4
+    },
+    {
+      "row": 12,
+      "character": "boss",
+      "action": "throw",
+      "frames": 6
+    }
+  ]
+}

@@ -1,12 +1,15 @@
-10K HOURS | Demo 1.2.1: Pause & Drop-In / Drop-Out
-=======================================
-WEB UPDATE
-Extract this ZIP and copy all files and the RetroPie folder into the root of
-the existing GitHub Pages project. Keep filename capitalization. Preserve
-the existing LICENSE, README.md and Archive folder. Back up your saved game.
-index.html is now the walkable locker room. LVL1.html is the original first
-stage at its new address. Old Level 1 resume/play URLs remain compatible.
-All shared JavaScript, transitions and floor pages must be updated together.
+10K HOURS | Demo 1.3.0: The Idaho Potato State Games
+==================================================
+Level 4 is playable after clearing floors 1–3 with the current team.
+The stairway shop now opens into Idaho instead of a demo dead end.
+Move right to left. The Big Spud throws bouncing potato grenades.
+Watch for the flashing danger ring, jump or dodge clear before the blast.
+Levels 5–7 remain under construction. Return to the locker room after Idaho.
+Original pixel artwork: potato-art.js, idaho-bg.js, idaho-sprites.png.
+The PNG is a reference atlas; the live game renders the frame poses directly.
+Save format remains compatible with previous releases, including shop saves.
+All HTML and JS files are versioned for cache safety.
+Upload all files together to the GitHub Pages root. Keep README/LICENSE/Archive.
 
 LOCKER ROOM
 Start with one player. Move with WASD, a controller or the touch controls.
@@ -22,8 +25,8 @@ saved game. Import accepts the existing JSON game saves.
 Walking out either side or tapping either door opens the mini map. Floors
 1–3 are always selectable. Choosing a floor starts a new checkpoint with
 your current roster after confirming replacement of an existing game save.
-Level 4 only qualifies after clearing all three stages in the same saved team
-campaign, in any order. It stays unavailable until the level is built.
+Level 4 unlocks after clearing all three stages in the same saved team
+campaign, in any order. Level 4 is fully playable in this release.
 Old saves retain gameplay data. Prior clears cannot be inferred reliably:
 a recorded victory is credited, otherwise the clear flags start empty.
 The pause menu can save and return to the locker room. The shop's Locker
@@ -81,8 +84,10 @@ Check /pads in the local browser while the launcher is running for diagnostics.
 QA
 Automated JavaScript tests exercised both room exits, keyboard and simulated
 controller input, four-player joining, name changes, character profile save
-and reload, level selection, all level and transition handoffs, local saves,
+and reload, level selection, all built level and transition handoffs, local saves,
 stage completion flags, Level 4 qualification, shop purchases, and legacy
-save migration. Level 3 boss victory and automatic shop handoff regression
+save migration. Level 4 tests cover shop-to-Idaho handoff, unlocked replay,
+left scrolling, enemy waves, boss throw, two bounces, explosion collision,
+jump avoidance, pause freezes grenade timers and mid-air save restoration. Level 3 boss victory and automatic shop handoff regression
 tests also passed. Physical controllers, real browser/mobile layout and
 RetroPie hardware remain to be tested before deployment.
