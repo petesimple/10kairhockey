@@ -2,14 +2,14 @@
 (()=>{
  const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),g=$('game').getContext('2d'),atlas=new Image();
  atlas.src='party.png';g.imageSmoothingEnabled=false;
- let players=[],cleared=[],hours=124,controls,modal='',frame=0,leaving=false,focusBefore=null;
+ let players=[],bench=[],cleared=[],hours=124,controls,pause=null,modal='',frame=0,leaving=false,focusBefore=null;
  const room=$('room'),panel=$('panel'),overlay=$('overlay'),say=s=>$('status').textContent=s;
  const pos=(p,i)=>({...p,x:205+i%2*46,y:214+Math.floor(i/2)*25,face:1,walk:false,z:0,vz:0,jumpHeld:false});
  function create(id){return pos(GameSave.newCharacter(id),id-1)}
  function readTeam(data){
   if(!data)return;
   players=(data.scene?.players||data.checkpoint.players).map((p,i)=>pos({...p,profileId:p.profileId||GameSave.newCharacter(p.id).profileId},i));
-  cleared=GameSave.clears(data.checkpoint.cleared);hours=data.checkpoint.hours+Math.floor((data.scene?.t||0)/20);
+  bench=Coop.cleanBench(data.checkpoint.bench,players);cleared=GameSave.clears(data.checkpoint.cleared);hours=data.checkpoint.hours+Math.floor((data.scene?.t||0)/20);
   controls?.clear();controls?.refresh();refresh();say('Saved team loaded. Continue from either door.');
  }
  players=[create(1)];
@@ -26,8 +26,10 @@
   $('clearCount').textContent=cleared.length+'/3 FLOORS CLEARED';
   $('loadTeam').disabled=$('continueGame').disabled=!GameSave.local();
  }
- function join(id){if(players.some(p=>p.id===id))return null;const p=create(id);players.push(p);players.sort((a,b)=>a.id-b.id);say(p.name+' joined the team.');refresh();return p}
- controls=Coop.attach({getPlayers:()=>players,join,canJoin:()=>!modal&&!leaving,onUpdate:refresh});
+ function join(id){if(players.some(p=>p.id===id))return null;const parked=Coop.takeBench(id,bench,players);const p=parked?pos(parked,id-1):create(id);bench=bench.filter(a=>a.id!==id);players.push(p);players.sort((a,b)=>a.id-b.id);say(p.name+' joined the team.');refresh();return p}
+ controls=Coop.attach({getPlayers:()=>players,getBench:()=>bench,join,canJoin:()=>!modal&&!leaving&&!pause?.isOpen(),onUpdate:refresh});
+ function leavePlayer(id){const p=players.find(a=>a.id===id);if(!p)return;bench=Coop.park(p,bench);players=players.filter(a=>a.id!==id);controls.clear();controls.refresh();say(p.name+' saved and left the team.')}
+ pause=GamePause.mount({getPlayers:()=>players,getBench:()=>bench,leave:leavePlayer,rejoin:join,save:()=>GameSave.saveCharacters([...bench,...players]),allowEmpty:true,canOpen:()=>!modal&&!leaving,onPause:()=>controls.clear(),onResume:()=>{controls.clear();controls.refresh()}});
  function open(kind,title){
   if(!modal)focusBefore=document.activeElement;
   modal=kind;window.coopInputPaused=true;controls.clear();room.inert=true;overlay.hidden=false;panel.replaceChildren();
@@ -51,7 +53,7 @@
    if(p){
     card.append(elem('p',p.score+' PTS  •  '+p.hp+' HP\n$'+p.coins+'  •  MALLET +'+p.upgrade));
     card.append(button('RENAME',()=>rename(p)),button('SAVE CHARACTER',()=>{try{GameSave.saveCharacters([p]);characterMenu();announce(p.name+' saved locally.')}catch(e){announce(e.message)}}));
-    if(id!==1)card.append(button('LEAVE TEAM',()=>{players=players.filter(x=>x.id!==id);controls.refresh();characterMenu()}))
+    card.append(button('LEAVE TEAM',()=>{try{leavePlayer(id);characterMenu()}catch(e){announce(e.message)}}))
    }else card.append(button('JOIN AS P'+id,()=>{join(id);controls.refresh();characterMenu()}));
    const available=saved.filter(x=>x.id===id);
    if(available.length){
@@ -59,7 +61,7 @@
     for(const savedPlayer of available){
      list.append(button(savedPlayer.name+'  •  $'+savedPlayer.coins+'  •  +'+savedPlayer.upgrade,()=>{
       const old=players.find(x=>x.id===id),loaded=pos({...savedPlayer,pad:old?.pad??null,padId:old?.padId||''},id-1);
-      players=players.filter(x=>x.id!==id);players.push(loaded);players.sort((a,b)=>a.id-b.id);controls.refresh();characterMenu();announce(loaded.name+' loaded.');
+      bench=bench.filter(x=>x.id!==id);players=players.filter(x=>x.id!==id);players.push(loaded);players.sort((a,b)=>a.id-b.id);controls.refresh();characterMenu();announce(loaded.name+' loaded.');
      }));
     }card.append(list)
    }
@@ -104,7 +106,7 @@
   grid.append(map,list);panel.append(grid);focusFirst('.floors button:not(:disabled)')
  }
  function depart(level){
-  if(leaving||![1,2,3].includes(level))return;
+  if(leaving||![1,2,3].includes(level))return;if(!players.length){announce('Join at least one player before choosing a floor.');return}
   // Preserve the current game until the player actually chooses a new checkpoint.
   if(GameSave.local()&&modal!=='confirm'){
    open('confirm','START LEVEL '+level+'?');panel.append(elem('p','This replaces your active game checkpoint with the current locker room team. Saved character profiles stay available.','hint'));
@@ -112,7 +114,7 @@
   }
   leaving=true;
   try{
-   const data=GameSave.make(level,{players,cleared,hours});
+   const data=GameSave.make(level,{players,bench,cleared,hours});
    GameSave.store(data);
    let url=GameSave.files[level]+'?resume=1';try{url=GameSave.launch(data)}catch{}
    location.href=url;
@@ -166,8 +168,8 @@
   text('◀ WORLD MAP',49,259,8,'#f6dfa1');text('WORLD MAP ▶',431,259,8,'#f6dfa1')
  }
  let last=0;
- function tick(ts){if(ts-last>=1000/60){last=ts;frame++;
-  if(!modal&&!leaving){controls.poll();for(const p of players){const dx=Number(controls.held(p,1))-Number(controls.held(p,0)),dy=Number(controls.held(p,3))-Number(controls.held(p,2));p.walk=!!(dx||dy);if(dx)p.face=dx;p.x=Math.max(13,Math.min(467,p.x+dx*1.8));p.y=Math.max(206,Math.min(250,p.y+dy*1.3));const jumping=controls.held(p,6);if(jumping&&!p.jumpHeld&&p.z===0){p.z=.1;p.vz=5.8}p.jumpHeld=jumping;if(p.z>0){p.z+=p.vz;p.vz-=.43;if(p.z<=0)p.z=0}if(p.x<=18||p.x>=462){mapMenu();break}}}
+ function tick(ts){if(ts-last>=1000/60){last=ts;if(!pause.isOpen())frame++;
+  if(!modal&&!leaving&&!pause.isOpen()){controls.poll();for(const p of players){const dx=Number(controls.held(p,1))-Number(controls.held(p,0)),dy=Number(controls.held(p,3))-Number(controls.held(p,2));p.walk=!!(dx||dy);if(dx)p.face=dx;p.x=Math.max(13,Math.min(467,p.x+dx*1.8));p.y=Math.max(206,Math.min(250,p.y+dy*1.3));const jumping=controls.held(p,6);if(jumping&&!p.jumpHeld&&p.z===0){p.z=.1;p.vz=5.8}p.jumpHeld=jumping;if(p.z>0){p.z+=p.vz;p.vz-=.43;if(p.z<=0)p.z=0}if(p.x<=18||p.x>=462){mapMenu();break}}}
   render()
  }requestAnimationFrame(tick)}
  function moveFocus(key){
@@ -176,8 +178,8 @@
   let delta=step;if(modal==='rename'&&document.activeElement?.parentElement?.classList.contains('keyboard')&&(key==='up'||key==='down'))delta=step*10;
   nodes[(i<0?0:(i+delta+nodes.length*2)%nodes.length)]?.focus()
  }
- Arcade.edge(k=>{if(modal){if(k==='back'){if(modal==='rename')characterMenu();else close()}else if(k==='ok'){if(document.activeElement?.tagName==='INPUT')panel.querySelector('.keyboard button')?.focus();else document.activeElement?.click()}else if(['left','right','up','down'].includes(k))moveFocus(k)}
-  else if(k==='select')characterMenu()});
- addEventListener('keydown',e=>{if(e.code==='Escape'){if(modal==='rename')characterMenu();else if(modal)close();else characterMenu();e.preventDefault()}else if(modal&&e.target?.tagName!=='INPUT'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){e.preventDefault();moveFocus(e.code.slice(5).toLowerCase())}});
+ Arcade.edge(k=>{if(pause.blocked())return;if(modal){if(k==='back'){if(modal==='rename')characterMenu();else close()}else if(k==='ok'){if(document.activeElement?.tagName==='INPUT')panel.querySelector('.keyboard button')?.focus();else document.activeElement?.click()}else if(['left','right','up','down'].includes(k))moveFocus(k)}
+  });
+ addEventListener('keydown',e=>{if(pause.blocked())return;if(e.code==='Escape'){if(modal==='rename')characterMenu();else if(modal)close();else return;e.preventDefault()}else if(modal&&e.target?.tagName!=='INPUT'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){e.preventDefault();moveFocus(e.code.slice(5).toLowerCase())}});
  refresh();requestAnimationFrame(tick);if(q.get('map')==='1')mapMenu();
 })();

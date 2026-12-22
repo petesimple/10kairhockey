@@ -18,6 +18,9 @@ window.Coop=(()=>{
  const cleanName=(v,id)=>typeof v==='string'&&v.trim()?Array.from(v.trim().replace(/[\x00-\x1f\x7f]/g,'')).slice(0,12).join('')||heroes[id-1].name:heroes[id-1].name;
  const cleanClears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3].includes(n)))].sort():[];
  const clean=(p,id)=>({id,name:cleanName(p?.name,id),profileId:typeof p?.profileId==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(p.profileId)?p.profileId:'',coins:num(p?.coins,0,0,999999),score:num(p?.score,0,0,99999999),hp:num(p?.hp,100,0,100),upgrade:num(p?.upgrade,0,0,9),pad:Number.isInteger(p?.pad)&&p.pad>=0?p.pad:null,padId:typeof p?.padId==='string'?p.padId:''});
+ function cleanBench(list,players=[]){return Array.isArray(list)?list.slice(0,4).filter(p=>p&&Number.isInteger(p.id)&&p.id>=1&&p.id<=4&&!players.some(a=>a.id===p.id)).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).map(p=>clean(p,p.id)):[]}
+ function park(p,bench){const x=clean(p,p.id);if(!x.profileId)x.profileId=GameSave.newCharacter(p.id).profileId;GameSave.saveCharacters([x]);return [...bench.filter(a=>a.id!==p.id),x].sort((a,b)=>a.id-b.id)}
+ function takeBench(id,bench,players){const p=bench.find(a=>a.id===id);if(!p)return null;const x={...p};if(players.some(a=>a.pad!=null&&a.pad===x.pad)){x.pad=null;x.padId=''}return x}
  function read(level){
   let saved=null;try{saved=JSON.parse(sessionStorage.getItem(KEY)||sessionStorage.getItem(OLD)||'null')}catch{}
   if(Number(saved?.nextLevel)!==level)saved=null;
@@ -26,26 +29,29 @@ window.Coop=(()=>{
   const valid=[...new Set(ids.filter(i=>Number.isInteger(i)&&i>=1&&i<=4))].sort((a,b)=>a-b);
   if(!valid.length)valid.push(1);
   const players=valid.map(id=>{const old=saved?.players?.find((p,i)=>Number(p.id??i+1)===id);return clean(fromURL?{...old,name:q.get('n'+id)??old?.name,profileId:q.get('ch'+id)??old?.profileId,coins:q.get('c'+id)??old?.coins,score:q.get('p'+id),hp:q.get('h'+id),upgrade:q.get('u'+id)}:old,id)});
-  return {version:2,nextLevel:level,players,hours:num(fromURL?q.get('hours'):saved?.hours,124,0,99999999),cleared:cleanClears(q.has('cleared')?q.get('cleared').split(',').map(Number):saved?.cleared)};
+  let bench=saved?.bench||[];if(q.has('bench'))try{bench=JSON.parse(q.get('bench'))}catch{bench=[]}
+  return {version:2,nextLevel:level,players,bench:cleanBench(bench,players),hours:num(fromURL?q.get('hours'):saved?.hours,124,0,99999999),cleared:cleanClears(q.has('cleared')?q.get('cleared').split(',').map(Number):saved?.cleared)};
  }
  function write(data){try{sessionStorage.setItem(KEY,JSON.stringify(data));sessionStorage.removeItem(OLD)}catch{}}
- function go(target,level,players,hours,cleared=[]){
-  const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared)};
-  write(data);const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(',')});
+ function go(target,level,players,hours,cleared=[],bench=[]){
+  const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared),bench:cleanBench(bench,players)};
+  write(data);location.href=url(target,data)
+ }
+ function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(',')});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
   for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade)}
-  location.href=target+'?'+q.toString();
+  return target+'?'+q.toString();
  }
  function sprite(ctx,atlas,id,frame,state,x,y,w,h,flip=false){
   const hro=heroes[id-1];ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.filter=hro.filter;ctx.drawImage(atlas,frame*96,(hro.atlas*5+state)*112,96,112,-w/2,-h,w,h);ctx.restore();
  }
- function attach({getPlayers,join,canJoin,onUpdate}){
+ function attach({getPlayers,getBench=()=>[],join,canJoin,onUpdate}){
   const keyboard=new Set(),touch=new Map(),pads=new Map();let startHeld=new Map(),claimP1=false,selected=1,all=false;
   const root=document.getElementById('coopControls');const mobile=document.getElementById('touchControls');
   const player=id=>getPlayers().find(p=>p.id===id);
-  function next(){return [1,2,3,4].find(i=>!player(i))}
+  function next(pad=null){const parked=getBench().filter(p=>!player(p.id));return parked.find(p=>pad&&p.pad===pad.index&&(!p.padId||p.padId===pad.id))?.id||parked[0]?.id||[1,2,3,4].find(i=>!player(i))}
   function add(id=next(),pad=null){if(!id||!canJoin())return null;let p=player(id)||join(id);if(p&&pad){p.pad=pad.index;p.padId=pad.id||''}refresh();return p}
   function refresh(){
-   const list=getPlayers();if(!root)return;
+   const list=getPlayers();if(!root)return;if(!list.some(p=>p.id===selected))selected=list[0]?.id||1;
    root.querySelector('#partyStatus').textContent=list.length+'/4 PLAYERS  •  '+list.map(p=>'P'+p.id+' '+p.name+(p.pad!=null?' 🎮':'')).join('  |  ');
    root.querySelector('#joinNext').disabled=list.length>=4||!canJoin();
    root.querySelector('#claimP1').textContent=claimP1?'Press START on P1 controller':'Assign P1 controller';
@@ -60,7 +66,7 @@ window.Coop=(()=>{
     if(start&&!previous){
      const existing=getPlayers().find(p=>p.pad===gp.index&&(!p.padId||p.padId===gp.id));
      if((claimP1||(!existing&&player(1)?.pad==null&&!window.keyboardPilot&&getPlayers().length===1))&&player(1)){if(existing&&existing.id!==1){existing.pad=null;existing.padId=''}player(1).pad=gp.index;player(1).padId=gp.id;claimP1=false;refresh()}
-     else if(!existing){const reconnect=getPlayers().find(p=>p.pad!=null&&!pads.has(p.pad)&&p.padId===gp.id);if(reconnect){reconnect.pad=gp.index;refresh()}else add(next(),gp)}
+     else if(!existing){const reconnect=getPlayers().find(p=>p.pad!=null&&!pads.has(p.pad)&&p.padId===gp.id);if(reconnect){reconnect.pad=gp.index;refresh()}else add(next(gp),gp)}
     }startHeld.set(gp.index,start);
    }
    for(const i of startHeld.keys())if(!pads.has(i))startHeld.delete(i);
@@ -75,7 +81,7 @@ window.Coop=(()=>{
    const b=i=>!!gp.buttons[i]?.pressed, x=gp.axes[0]||0,y=gp.axes[1]||0;
    return [x<-.35||b(14),x>.35||b(15),y<-.35||b(12),y>.35||b(13),b(2),b(1),b(0),b(3)||b(5)][a];
   }
-  function clear(){keyboard.clear();for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
+  function clear(){keyboard.clear();for(const gp of Arcade.pads())startHeld.set(gp.index,!!gp.buttons[9]?.pressed);for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
   addEventListener('keydown',e=>{if(window.coopInputPaused||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();if(maps[0].includes(e.code))window.keyboardPilot=true;keyboard.add(e.code)}});
   addEventListener('keyup',e=>keyboard.delete(e.code));addEventListener('blur',clear);addEventListener('pagehide',clear);
   if(root){root.querySelector('#joinNext').onclick=()=>add();root.querySelector('#claimP1').onclick=()=>{claimP1=!claimP1;refresh()}}
@@ -87,5 +93,5 @@ window.Coop=(()=>{
   }
   refresh();return {poll,held,refresh,clear};
  }
- return {heroes,maps,read,write,go,sprite,attach};
+ return {heroes,maps,read,write,go,url,park,takeBench,cleanBench,sprite,attach};
 })();

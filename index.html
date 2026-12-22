@@ -18,11 +18,11 @@ button,input{font:inherit}button{background:#262d48;color:#f7eeff;border:2px sol
 <main id="room">
 <header><img src="10Klogo.png" alt="10K Hours"><div><h1>THE LOCKER ROOM</h1><p>Get your team ready. Head out either door.</p></div><div class="counter" id="clearCount"></div></header>
 <div class="stage"><canvas id="game" width="480" height="270" aria-label="Pixel art locker room with exits on either side"></canvas><button class="exit left" aria-label="Left exit: choose a level" id="leftExit">Left exit</button><button class="exit right" aria-label="Right exit: choose a level" id="rightExit">Right exit</button></div>
-<div id="coopControls"><div class="toolbar"><button class="primary" id="characters">CHARACTERS</button><button id="joinNext">JOIN PLAYER (M)</button><button id="claimP1">ASSIGN P1 CONTROLLER</button><button id="loadTeam">LOAD SAVED TEAM</button><button id="continueGame">CONTINUE GAME</button><button id="importGame">IMPORT SAVE</button></div>
+<div id="coopControls"><div class="toolbar"><button id="openMenu">Ⅱ PAUSE</button><button class="primary" id="characters">CHARACTERS</button><button id="joinNext">JOIN PLAYER (M)</button><button id="claimP1">ASSIGN P1 CONTROLLER</button><button id="loadTeam">LOAD SAVED TEAM</button><button id="continueGame">CONTINUE GAME</button><button id="importGame">IMPORT SAVE</button></div>
 <div id="partyStatus" aria-live="polite"></div></div><div id="summary" class="summary"></div><div id="touchControls"></div>
-<p class="hint">WASD / left stick to walk • M / Start to join • Select opens characters • Tap either exit to choose a floor.</p>
+<p class="hint">WASD / left stick to walk • M / Start to join • Select pauses • Tap either exit to choose a floor.</p>
 <p id="status" role="status"></p><input id="saveFile" type="file" accept=".json,application/json" hidden>
 </main>
 <div class="overlay" id="overlay" hidden><section class="panel" id="panel" role="dialog" aria-modal="true"></section></div>
-<script src="arcade.js"></script><script src="coop.js"></script><script src="save.js"></script><script src="locker.js"></script>
+<script src="arcade.js"></script><script src="coop.js"></script><script src="save.js"></script><script src="pause.js"></script><script src="locker.js"></script>
 </body></html>

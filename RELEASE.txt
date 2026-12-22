@@ -1,4 +1,4 @@
-10K HOURS | Demo 1.2: The Locker Room
+10K HOURS | Demo 1.2.1: Pause & Drop-In / Drop-Out
 =======================================
 WEB UPDATE
 Extract this ZIP and copy all files and the RetroPie folder into the root of
@@ -10,8 +10,8 @@ All shared JavaScript, transitions and floor pages must be updated together.
 
 LOCKER ROOM
 Start with one player. Move with WASD, a controller or the touch controls.
-Press M or an unused controller's Start to join. Select opens the character
-lockers. Rename a hero with a keyboard or the on-screen character keyboard.
+Press M or an unused controller's Start to join. Use the Characters button
+for lockers. Select opens Pause. Rename a hero with a keyboard or the on-screen character keyboard.
 An individual character profile stores its name, original hero slot, health,
 mallet tier, score and wallet. Save and load profiles in Character Lockers.
 Each profile is local to the browser; saved profiles refresh at game
@@ -28,6 +28,28 @@ Old saves retain gameplay data. Prior clears cannot be inferred reliably:
 a recorded victory is credited, otherwise the clear flags start empty.
 The pause menu can save and return to the locker room. The shop's Locker
 Room button restores the saved team, including its purchases and clear flags.
+
+PAUSE & CO-OP DROP-OUT
+ESC or Pause on a keyboard, Select on a gamepad, or the on-screen PAUSE
+button opens the same menu in the locker room, all combat levels and both
+cinematic intermissions and shop. Arrows / D-pad move focus, Enter / A selects,
+B or Escape / Select resumes. The game simulation and cutscene clock stop.
+When a player leaves, their original slot and profile, score, coins, health
+and equipment are parked and saved locally. Other players can resume without
+them. Rejoin from the pause menu or use the normal M / Start join command
+during combat or in the locker room. Parked slots stay with the run across
+levels, transitions, shop and save files. Existing names remain unchanged.
+The last active player in a stage, cinematic or shop can save and return to
+the locker room. The locker room can be empty until someone joins. The
+cutscene restarts with the changed cast after a drop-out or rejoin. Full
+game options remain available in the combat pause menu.
+Default heroes: Barb, Pat, Niki and Jeorgia.
+Old game saves, which have no parked roster, load with an empty bench.
+Automated regressions: pause freezes combat and cinematics, all scenes have
+pause controls, P1/P2 leave, owned projectile cleanup, restart excludes
+departed players, park/rejoin stats, roster handoffs, four-to-one transition,
+shop purchases and last-player exit. Prior locker room/shop tests also pass.
+Physical controller and real browser/mobile testing is still needed.
 
 RETROPIE PORT
 Extract the ZIP into a temporary folder on the Pi. From that folder run

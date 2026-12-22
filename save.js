@@ -33,6 +33,8 @@
    const s=v.scene;check(record(s),'Invalid save scene.');const ps=party(s.players,true);
    scene={players:ps,enemies:arr(s.enemies,100,enemy),pucks:arr(s.pucks,500,p=>puck(p,ps.map(x=>x.id))),drops:arr(s.drops,100,drop),camera:n(s.camera,0,0,2040),t:n(s.t,0,0,99999999),stage:n(s.stage,0,0,100),spawned:n(s.spawned,0,0,8),bossSpawn:flag(s.bossSpawn),win:flag(s.win),over:flag(s.over),sound:s.sound!==false};
   }
+  const activeIds=(scene?.players||cp.players).map(p=>p.id);
+  cp.bench=[];if(Array.isArray(v.checkpoint.bench))for(const p of v.checkpoint.bench.slice(0,4)){const x=player(p);if(!activeIds.includes(x.id)&&!cp.bench.some(b=>b.id===x.id))cp.bench.push(x)}
   if(scene?.win)cp.cleared=clears([...cp.cleared,v.level]);
   const shop=v.level===3&&scene?.win&&record(v.shop)?{finished:flag(v.shop.finished),items:[1,2,3,4].map(id=>({id})).map(p=>Array.isArray(v.shop.items?.[p.id-1])?[...new Set(v.shop.items[p.id-1].filter(i=>[0,1,2].includes(i)))]:[])}:null;
   return{shop,format:FORMAT,version:VERSION,level:v.level,savedAt:typeof v.savedAt==='string'&&Number.isFinite(Date.parse(v.savedAt))?v.savedAt:new Date().toISOString(),checkpoint:cp,scene};
@@ -42,8 +44,8 @@
  function profiles(){try{const data=JSON.parse(localStorage.getItem(PROFILE)||'[]');return Array.isArray(data)?data.flatMap(p=>{try{const x=player(p);return x.profileId?[x]:[]}catch{return []}}):[]}catch{return []}}
  function newCharacter(id){return player({id,name:defaults[id-1],profileId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),hp:100})}
  function saveCharacters(players){const all=profiles();for(const p of players){const x=player(p);if(!x.profileId)continue;const i=all.findIndex(a=>a.profileId===x.profileId);if(i>=0)all[i]=x;else all.push(x)}localStorage.setItem(PROFILE,JSON.stringify(all));return all}
- function store(data){const v=validate(data);localStorage.setItem(LOCAL,JSON.stringify(v));try{saveCharacters(v.scene?.players||v.checkpoint.players)}catch{}return v}
- function checkpoint(level,players,hours,cleared=[]){return store(make(level,{players,hours,cleared}))}
+ function store(data){const v=validate(data);localStorage.setItem(LOCAL,JSON.stringify(v));try{saveCharacters([...v.checkpoint.bench,...(v.scene?.players||v.checkpoint.players)])}catch{}return v}
+ function checkpoint(level,players,hours,cleared=[],bench=[]){return store(make(level,{players,hours,cleared,bench}))}
  function fresh(level){return make(level,{players:[newCharacter(1)],hours:124,cleared:[]})}
  function clearRun(){for(const k of ['tenkhours_run_v1','tenkhours_run_v2',PENDING])try{sessionStorage.removeItem(k)}catch{}}
  function launch(data){
@@ -55,26 +57,26 @@
  async function importFile(file){check(file&&file.size<=500000,'Choose a 10K HOURS JSON save file (under 500 KB).');let data;try{data=JSON.parse(await file.text())}catch{throw Error('This is not a readable JSON save file.')}return validate(data)}
  function download(data){const v=validate(data),url=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='10K-HOURS-L'+v.level+'-'+v.savedAt.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  function summary(data){const p=data.scene?.players||data.checkpoint.players,h=data.checkpoint.hours+Math.floor((data.scene?.t||0)/20);return{floor:levels[data.level],players:p.length,score:p.reduce((sum,x)=>sum+x.score,0),hours:h,coins:p.reduce((s,x)=>s+x.coins,0),mode:data.shop?'Stairway shop':data.scene?'Mid-level save':'Floor checkpoint',date:new Date(data.savedAt).toLocaleString()}}
- function mount({initial=false,save,onPause=()=>{},onResume=()=>{}}){
-  const main=document.querySelector('main'),menuButton=document.getElementById('openMenu'),saveButton=document.getElementById('saveGame'),status=document.getElementById('saveStatus');
+ function mount({initial=false,save,onPause=()=>{},onResume=()=>{},getPlayers,getBench,leave,rejoin}){
+  const saveButton=document.getElementById('saveGame'),status=document.getElementById('saveStatus');
   const overlay=document.createElement('div');overlay.id='startOverlay';overlay.hidden=true;overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#110b24;display:none';
   const frame=document.createElement('iframe');frame.title='10K HOURS main menu';frame.allow='gamepad';frame.style.cssText='border:0;display:block;width:100%;height:100%';overlay.append(frame);document.body.append(overlay);
-  let opened=false,active=false,oldOverflow='';
-  function open(inGame=true){if(opened)return;opened=true;active=inGame;onPause();oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';if(main)main.inert=true;overlay.hidden=false;overlay.style.display='block';frame.src='Start.html?overlay=1'+(inGame?'&active=1':'');frame.focus()}
-  function close(){if(!opened||!active)return;opened=false;overlay.hidden=true;overlay.style.display='none';frame.src='about:blank';if(main)main.inert=false;document.body.style.overflow=oldOverflow;onResume();menuButton?.focus({preventScroll:true})}
+  let advanced=false;
+  function openAdvanced(){advanced=true;pause.suspend();overlay.hidden=false;overlay.style.display='block';frame.src='Start.html?overlay=1&active=1';frame.focus()}
+  function closeAdvanced(){advanced=false;overlay.hidden=true;overlay.style.display='none';frame.src='about:blank';pause.restore();pause.close()}
   function performSave(){try{save();if(status)status.textContent='GAME SAVED LOCALLY';return 'GAME SAVED LOCALLY'}catch(e){const msg='Save failed: '+(e.message||'Browser storage unavailable.');if(status)status.textContent=msg;return msg}}
-  if(menuButton)menuButton.onclick=()=>open(true);
-  if(saveButton)saveButton.onclick=()=>performSave();
+  function returnLocker(map=false){save();location.href='index.html?team=1'+(map?'&map=1':'')}
+  const pause=GamePause.mount({getPlayers,getBench,leave,rejoin,save,exit:returnLocker,more:openAdvanced,onPause,onResume});
+  if(saveButton)saveButton.onclick=performSave;
   addEventListener('message',e=>{
-   if(!opened||e.source!==frame.contentWindow||(location.origin!=='null'&&e.origin!==location.origin)||e.data?.type!=='10k-menu')return;
+   if(!advanced||e.source!==frame.contentWindow||(location.origin!=='null'&&e.origin!==location.origin)||e.data?.type!=='10k-menu')return;
    const action=e.data.action;
-   if(action==='resume')close();
-   if(action==='save'&&active)frame.contentWindow.postMessage({type:'10k-save-result',message:performSave()},location.origin==='null'?'*':location.origin);
-   if(action==='locker'){try{save();location.href='index.html?team=1'+(e.data.map?'&map=1':'')}catch(e){if(status)status.textContent='Save failed: '+e.message;frame.contentWindow.postMessage({type:'10k-save-result',message:'Save failed: '+e.message},location.origin==='null'?'*':location.origin)}}
+   if(action==='resume')closeAdvanced();
+   if(action==='save')frame.contentWindow.postMessage({type:'10k-save-result',message:performSave()},location.origin==='null'?'*':location.origin);
+   if(action==='locker'){try{returnLocker(e.data.map)}catch(e){frame.contentWindow.postMessage({type:'10k-save-result',message:'Save failed: '+e.message},location.origin==='null'?'*':location.origin)}}
    if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|transition3-4)\.html\?resume=1|index\.html(?:\?map=1)?)$/.test(e.data.url))location.href=e.data.url;
   });
-  addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat){e.preventDefault();if(opened)close();else open(true)}});
-  if(initial)open(false);return{isOpen:()=>opened,open,close};
+  if(initial)pause.open();return pause;
  }
  window.GameSave={levels,files,cleanName,clears,profiles,newCharacter,saveCharacters,validate,make,local,store,checkpoint,fresh,clearRun,launch,take,importFile,download,summary,mount};
 })();

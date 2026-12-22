@@ -3,8 +3,8 @@
 *{box-sizing:border-box}body{margin:0;background:#0e091b;color:#fff1cd;font: bold 16px monospace;min-height:100dvh;display:grid;place-items:center}main{width:min(100%,1100px);padding:10px}canvas{width:100%;display:block;image-rendering:pixelated;border:3px solid #ab609f}nav,section{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button{font:inherit;border:2px solid #845785;background:#241732;color:white;padding:12px;cursor:pointer;flex:auto}button:hover,button:focus-visible,[aria-pressed=true]{border-color:#ffdc71;color:#ffdc71;background:#48264d;outline:0}button:focus-visible{box-shadow:inset 0 0 0 2px #fff}small{display:block;color:#b7f1ef;margin-top:5px}#msg{min-height:2.5em;color:#ffe091;margin:8px 0}#finish{color:#ffda83}#help{font:13px monospace;color:#c4aecf} [hidden]{display:none!important}@media(max-width:650px){button{font-size:13px;padding:9px}main{padding:4px}#msg{font-size:14px}}
 </style>
 <main><canvas id="shop" width="960" height="420" aria-label="A striped storefront on the stairs to Idaho. Brass posts and a velvet rope block the next four floors."></canvas>
-<nav id="party"></nav><section id="goods"></section><p role="status" id="msg"></p><nav><button id="finish">HEAD UPSTAIRS ▶</button><button id="backup">DOWNLOAD SAVE</button><button id="home">LOCKER ROOM</button></nav><div id="help">Choose a player, then an item. Arrows or D pad to move • Enter or A to select • Purchases save automatically.</div></main>
-<script src="arcade.js"></script><script src="coop.js"></script><script src="save.js"></script>
+<nav id="party"></nav><section id="goods"></section><p role="status" id="msg"></p><nav><button id="openMenu">Ⅱ PAUSE</button><button id="finish">HEAD UPSTAIRS ▶</button><button id="backup">DOWNLOAD SAVE</button><button id="home">LOCKER ROOM</button></nav><div id="help">Choose a player, then an item. Arrows or D pad to move • Enter or A to select • Purchases save automatically.</div></main>
+<script src="arcade.js"></script><script src="coop.js"></script><script src="save.js"></script><script src="pause.js"></script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id),g=$('shop').getContext('2d'),atlas=new Image();atlas.src='party.png';g.imageSmoothingEnabled=false;
@@ -18,12 +18,13 @@
   try{GameSave.store(data)}catch{}
  }
  const party=valid?data.scene.players:[],stock=[['First aid kit',8,'Restore 35 HP'],['Gold grip',15,'Upgrade mallet by 1'],['VIP puck',24,'Wear a gold crown']];
- let active=0,arrive=performance.now(),exitAt=valid&&data.shop.finished?-5000:null;
+ let active=0,arrive=0,animTime=0,prevFrame=null,exitAt=valid&&data.shop.finished?-5000:null;
  const say=s=>$('msg').textContent=s;
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
  function text(s,x,y,size,c='#ffe78b'){g.font='bold '+size+'px monospace';g.textAlign='center';g.fillStyle='#130b20';g.fillText(s,x+2,y+3);g.fillStyle=c;g.fillText(s,x,y)}
  function post(x,y){rect(x-18,y-6,36,6,'#875327');rect(x-11,y-10,22,5,'#ffde87');rect(x-6,y-82,12,72,'#ac632c');rect(x-3,y-82,4,71,'#ffe89a');rect(x-12,y-98,24,18,'#e59a36');rect(x-8,y-102,16,25,'#ffbd50');rect(x-6,y-99,7,6,'#fff4af')}
- function draw(now){
+ function draw(realNow){
+  if(prevFrame===null)prevFrame=realNow;const dt=Math.max(0,realNow-prevFrame);prevFrame=realNow;if(pause.isOpen()){requestAnimationFrame(draw);return}animTime+=dt;const now=animTime;
   const elapsed=(now-arrive)/1000,finish=exitAt!==null,travel=finish?Math.min(1,(now-exitAt)/1300):0;
   rect(0,0,960,420,'#180f28');
   for(let j=0;j<16;j++)for(let i=-1;i<17;i++){const x=i*64+j%2*32,y=j*25;rect(x,y,61,22,['#3b223a','#42233f','#492642'][(i+j+3)%3]);rect(x+4,y+2,36,2,'#56304a')}
@@ -68,9 +69,21 @@
   $('goods').hidden=data.shop.finished;$('finish').textContent=data.shop.finished?'RETURN TO SHOP':data.checkpoint.cleared.length===3?'HEAD UPSTAIRS ▶':'VIEW LOCKED STAIRS ▶';
  }
  $('home').onclick=()=>location.href='index.html?team=1';$('backup').onclick=()=>GameSave.download(data);
- $('finish').onclick=()=>{data.shop.finished=!data.shop.finished;try{GameSave.store(data)}catch{data.shop.finished=!data.shop.finished;return say('Could not save progress.')}exitAt=data.shop.finished?performance.now():null;render();say(data.shop.finished?(data.checkpoint.cleared.length===3?'The potatoes are still baking. Your team and gear are saved for the next release.':'Clear all three floors to unlock Level 4. Your team and gear are saved.'):'Welcome back to the counter.')};
- function move(k){const list=[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length),i=list.indexOf(document.activeElement);if(k==='ok')return (list[i]||list[0])?.click();if(['left','up','right','down'].includes(k))list[(i+list.length+(['up','left'].includes(k)?-1:1))%list.length]?.focus()}
- addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();move(e.key.slice(5).toLowerCase())}});Arcade.edge(move);
+ $('finish').onclick=()=>{data.shop.finished=!data.shop.finished;try{GameSave.store(data)}catch{data.shop.finished=!data.shop.finished;return say('Could not save progress.')}exitAt=data.shop.finished?animTime:null;render();say(data.shop.finished?(data.checkpoint.cleared.length===3?'The potatoes are still baking. Your team and gear are saved for the next release.':'Clear all three floors to unlock Level 4. Your team and gear are saved.'):'Welcome back to the counter.')};
+ function move(k){if(pause.blocked())return;const list=[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length),i=list.indexOf(document.activeElement);if(k==='ok')return (list[i]||list[0])?.click();if(['left','up','right','down'].includes(k))list[(i+list.length+(['up','left'].includes(k)?-1:1))%list.length]?.focus()}
+ function saveParty(){if(valid)return GameSave.store(data)}
+ function changeParty(id,joining){
+  if(!valid)return;const oldParty=party.slice(),oldBench=data.checkpoint.bench.slice(),oldCP=data.checkpoint.players,oldPucks=data.scene.pucks,oldActive=active;
+  const p=joining?Coop.takeBench(id,data.checkpoint.bench,party):party.find(a=>a.id===id);
+  if(!p||(!joining&&party.length<=1))return;
+  if(joining){data.checkpoint.bench=data.checkpoint.bench.filter(a=>a.id!==id);party.push(p);party.sort((a,b)=>a.id-b.id)}
+  else{data.checkpoint.bench=Coop.park(p,data.checkpoint.bench);party.splice(party.indexOf(p),1);data.scene.pucks=data.scene.pucks.filter(q=>q.enemy||q.ownerId!==id)}
+  data.checkpoint.players=party.map(a=>({...a}));active=Math.min(active,party.length-1);
+  try{saveParty()}catch(e){party.splice(0,party.length,...oldParty);data.checkpoint.bench=oldBench;data.checkpoint.players=oldCP;data.scene.pucks=oldPucks;active=oldActive;throw e}
+  render();say(p.name+(joining?' rejoined.':' saved and left.'));
+ }
+ const pause=GamePause.mount({getPlayers:()=>party,getBench:()=>data?.checkpoint.bench||[],leave:id=>changeParty(id,false),rejoin:id=>changeParty(id,true),save:valid?saveParty:null,exit:()=>{saveParty();location.href='index.html?team=1'},onResume:()=>{prevFrame=null}});
+ addEventListener('keydown',e=>{if(!pause.blocked()&&e.key?.startsWith('Arrow')){e.preventDefault();move(e.key.slice(5).toLowerCase())}});Arcade.edge(move);
  if(valid)say(data.shop.finished?'The potatoes are still baking. Thanks for playing!':'Spend your coins here. Each item is available once per player.');
  render();requestAnimationFrame(draw);document.querySelector('button:not([hidden])')?.focus()
 })();

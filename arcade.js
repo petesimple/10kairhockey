@@ -1,6 +1,6 @@
 // Standard Gamepad API on the web. Optional loopback joystick service on RetroPie.
 window.Arcade=(()=>{
- let remote=[],online=false,previous={},last=0;
+ let remote=[],online=false,last=0;
  const local=location.hostname==='127.0.0.1'&&location.port==='8765';
  async function poll(){
   try{const r=await fetch('/pads',{cache:'no-store',signal:AbortSignal.timeout(800)});if(!r.ok)throw Error();remote=await r.json();online=true;last=performance.now()}catch{online=false;remote=[]}
@@ -12,7 +12,7 @@ window.Arcade=(()=>{
   try{return Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{return []}
  }
  function edge(callback){
-  let first=true;
+  let first=true,previous={};
   function tick(){
    const next={};
    for(const gp of pads()){
