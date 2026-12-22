@@ -2,7 +2,11 @@
 (() => {
  const LOCAL='tenkhours_save_v1',PENDING='tenkhours_restore_v1',FORMAT='10K HOURS SAVE',VERSION=1;
  const levels=['','7•6 Clubhouse','Super Rad Bar & Games','Chicago Bowling Alley','Idaho Potato State Games','Photon Blitz','State Event','World Championship'];
- const files=['','index.html','LVL2.html','LVL3.html'];
+ const files=['','LVL1.html','LVL2.html','LVL3.html'];
+ const PROFILE='tenkhours_characters_v1',defaults=['JAX','MIRA','NOVA','ROXY'];
+ const cleanName=(name,id)=>typeof name==='string'&&name.trim()?Array.from(name.trim().replace(/[\x00-\x1f\x7f]/g,'')).slice(0,12).join('')||defaults[id-1]:defaults[id-1];
+ const profileId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v)?v:'';
+ const clears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3].includes(n)))].sort():[];
  const record=(v)=>v&&typeof v==='object'&&!Array.isArray(v);
  const limit=(v,d,min,max)=>typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,v)):d;
  const n=(v,d=0,min=0,max=99999999)=>limit(v,d,min,max);
@@ -10,7 +14,7 @@
  function check(cond,msg){if(!cond)throw Error(msg)}
  function player(p,full=false){
   check(record(p)&&Number.isInteger(p.id)&&p.id>=1&&p.id<=4,'Invalid player in save.');
-  let x={id:p.id,coins:Math.trunc(n(p.coins,0,0,999999)),score:n(p.score),hp:n(p.hp,100,0,100),upgrade:n(p.upgrade,0,0,9),pad:Number.isInteger(p.pad)&&p.pad>=0&&p.pad<32?p.pad:null,padId:typeof p.padId==='string'?p.padId.slice(0,200):''};
+  let x={id:p.id,name:cleanName(p.name,p.id),profileId:profileId(p.profileId),coins:Math.trunc(n(p.coins,0,0,999999)),score:n(p.score),hp:n(p.hp,100,0,100),upgrade:n(p.upgrade,0,0,9),pad:Number.isInteger(p.pad)&&p.pad>=0&&p.pad<32?p.pad:null,padId:typeof p.padId==='string'?p.padId.slice(0,200):''};
   if(full)Object.assign(x,{x:n(p.x,100,30,2965),y:n(p.y,410,360,505),face:p.face===-1?-1:1,cd:n(p.cd,0,0,1000),shot:n(p.shot,0,0,1000),dodge:n(p.dodge,0,0,1000),inv:n(p.inv,0,0,1000),atk:n(p.atk,0,0,1000),z:n(p.z,0,0,500),vz:n(p.vz,0,-40,40),land:n(p.land,0,0,1000),jumpHeld:false,walkMoving:flag(p.walkMoving),walk:n(p.walk,0,0,3)});
   return x;
  }
@@ -23,27 +27,31 @@
   check(record(v)&&v.format===FORMAT&&v.version===VERSION,'Not a supported 10K HOURS save file.');
   check(Number.isInteger(v.level)&&v.level>=1&&v.level<=3,'This floor is not available in this demo.');
   check(record(v.checkpoint),'Missing checkpoint.');
-  const cp={version:2,nextLevel:v.level,players:party(v.checkpoint.players),hours:n(v.checkpoint.hours,124)};
+  const cp={version:2,nextLevel:v.level,players:party(v.checkpoint.players),hours:n(v.checkpoint.hours,124),cleared:clears(v.checkpoint.cleared)};
   let scene=null;
   if(v.scene!==null&&v.scene!==undefined){
    const s=v.scene;check(record(s),'Invalid save scene.');const ps=party(s.players,true);
    scene={players:ps,enemies:arr(s.enemies,100,enemy),pucks:arr(s.pucks,500,p=>puck(p,ps.map(x=>x.id))),drops:arr(s.drops,100,drop),camera:n(s.camera,0,0,2040),t:n(s.t,0,0,99999999),stage:n(s.stage,0,0,100),spawned:n(s.spawned,0,0,8),bossSpawn:flag(s.bossSpawn),win:flag(s.win),over:flag(s.over),sound:s.sound!==false};
   }
+  if(scene?.win)cp.cleared=clears([...cp.cleared,v.level]);
   const shop=v.level===3&&scene?.win&&record(v.shop)?{finished:flag(v.shop.finished),items:[1,2,3,4].map(id=>({id})).map(p=>Array.isArray(v.shop.items?.[p.id-1])?[...new Set(v.shop.items[p.id-1].filter(i=>[0,1,2].includes(i)))]:[])}:null;
   return{shop,format:FORMAT,version:VERSION,level:v.level,savedAt:typeof v.savedAt==='string'&&Number.isFinite(Date.parse(v.savedAt))?v.savedAt:new Date().toISOString(),checkpoint:cp,scene};
  }
  function make(level,checkpoint,scene=null){return validate({format:FORMAT,version:VERSION,level,savedAt:new Date().toISOString(),checkpoint,scene})}
  function local(){try{const raw=localStorage.getItem(LOCAL);return raw?validate(JSON.parse(raw)):null}catch{return null}}
- function store(data){const v=validate(data);localStorage.setItem(LOCAL,JSON.stringify(v));return v}
- function checkpoint(level,players,hours){return store(make(level,{players,hours}))}
- function fresh(level){return make(level,{players:[{id:1,score:0,hp:100,upgrade:0}],hours:124})}
+ function profiles(){try{const data=JSON.parse(localStorage.getItem(PROFILE)||'[]');return Array.isArray(data)?data.flatMap(p=>{try{const x=player(p);return x.profileId?[x]:[]}catch{return []}}):[]}catch{return []}}
+ function newCharacter(id){return player({id,name:defaults[id-1],profileId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),hp:100})}
+ function saveCharacters(players){const all=profiles();for(const p of players){const x=player(p);if(!x.profileId)continue;const i=all.findIndex(a=>a.profileId===x.profileId);if(i>=0)all[i]=x;else all.push(x)}localStorage.setItem(PROFILE,JSON.stringify(all));return all}
+ function store(data){const v=validate(data);localStorage.setItem(LOCAL,JSON.stringify(v));try{saveCharacters(v.scene?.players||v.checkpoint.players)}catch{}return v}
+ function checkpoint(level,players,hours,cleared=[]){return store(make(level,{players,hours,cleared}))}
+ function fresh(level){return make(level,{players:[newCharacter(1)],hours:124,cleared:[]})}
  function clearRun(){for(const k of ['tenkhours_run_v1','tenkhours_run_v2',PENDING])try{sessionStorage.removeItem(k)}catch{}}
  function launch(data){
   const v=validate(data);sessionStorage.setItem(PENDING,JSON.stringify(v));
   for(const k of ['tenkhours_run_v1','tenkhours_run_v2'])try{sessionStorage.removeItem(k)}catch{}
   return v.shop?'transition3-4.html?resume=1':files[v.level]+'?resume=1';
  }
- function take(level){const q=new URLSearchParams(location.search);if(!q.has('resume'))return null;try{const p=sessionStorage.getItem(PENDING),v=p?validate(JSON.parse(p)):local();if(v?.level!==level)return null;sessionStorage.removeItem(PENDING);return v}catch{return null}}
+ function take(level){const q=new URLSearchParams(location.search);if(!q.has('resume'))return null;let v=null;try{const p=sessionStorage.getItem(PENDING);v=p?validate(JSON.parse(p)):null;sessionStorage.removeItem(PENDING)}catch{}if(!v)v=local();return v?.level===level?v:null}
  async function importFile(file){check(file&&file.size<=500000,'Choose a 10K HOURS JSON save file (under 500 KB).');let data;try{data=JSON.parse(await file.text())}catch{throw Error('This is not a readable JSON save file.')}return validate(data)}
  function download(data){const v=validate(data),url=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='10K-HOURS-L'+v.level+'-'+v.savedAt.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  function summary(data){const p=data.scene?.players||data.checkpoint.players,h=data.checkpoint.hours+Math.floor((data.scene?.t||0)/20);return{floor:levels[data.level],players:p.length,score:p.reduce((sum,x)=>sum+x.score,0),hours:h,coins:p.reduce((s,x)=>s+x.coins,0),mode:data.shop?'Stairway shop':data.scene?'Mid-level save':'Floor checkpoint',date:new Date(data.savedAt).toLocaleString()}}
@@ -62,10 +70,11 @@
    const action=e.data.action;
    if(action==='resume')close();
    if(action==='save'&&active)frame.contentWindow.postMessage({type:'10k-save-result',message:performSave()},location.origin==='null'?'*':location.origin);
-   if(action==='navigate'&&/^(index|LVL2|LVL3|transition3-4)\.html\?resume=1$/.test(e.data.url))location.href=e.data.url;
+   if(action==='locker'){try{save();location.href='index.html?team=1'+(e.data.map?'&map=1':'')}catch(e){if(status)status.textContent='Save failed: '+e.message;frame.contentWindow.postMessage({type:'10k-save-result',message:'Save failed: '+e.message},location.origin==='null'?'*':location.origin)}}
+   if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|transition3-4)\.html\?resume=1|index\.html(?:\?map=1)?)$/.test(e.data.url))location.href=e.data.url;
   });
   addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat){e.preventDefault();if(opened)close();else open(true)}});
   if(initial)open(false);return{isOpen:()=>opened,open,close};
  }
- window.GameSave={levels,files,validate,make,local,store,checkpoint,fresh,clearRun,launch,take,importFile,download,summary,mount};
+ window.GameSave={levels,files,cleanName,clears,profiles,newCharacter,saveCharacters,validate,make,local,store,checkpoint,fresh,clearRun,launch,take,importFile,download,summary,mount};
 })();

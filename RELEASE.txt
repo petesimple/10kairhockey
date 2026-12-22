@@ -1,24 +1,33 @@
-10K HOURS | Demo 1.1 release candidate
+10K HOURS | Demo 1.2: The Locker Room
 =======================================
-WEB
-Copy all HTML, JS and PNG files together to the root of your GitHub Pages
-project. Keep the case of every name. Preserve your license and README.
-The RetroPie folder is optional for the website. Reload the site after deploy.
-Make a backup of your current save before switching releases.
+WEB UPDATE
+Extract this ZIP and copy all files and the RetroPie folder into the root of
+the existing GitHub Pages project. Keep filename capitalization. Preserve
+the existing LICENSE, README.md and Archive folder. Back up your saved game.
+index.html is now the walkable locker room. LVL1.html is the original first
+stage at its new address. Old Level 1 resume/play URLs remain compatible.
+All shared JavaScript, transitions and floor pages must be updated together.
 
-GAME
-16 pickups per floor, including three sacks. Each coin gives 1 to 5 and each
-sack 12 to 30. The first player to touch a pickup gets the money. Wallets are
-shown with $ beside scores. Restart rolls back to floor entry. Manual saves
-preserve remaining pickups. Existing saves load with a zero wallet and older
-midlevel saves will gain pickups on restart or the next floor.
-Beat both Puck Buddies and press A or Visit the Stairway Shop. The Half Step
-opens only after Chicago. Pick a player and buy each item once. First aid
-restores up to 35 HP, gold grip raises the mallet tier by one (max 3), and
-the VIP puck adds a cosmetic crown at the shop. Purchases are saved in the
-local slot. Download a backup to move between devices. Head Upstairs ends
-the demo at the rope. Load Game returns to the shop. Levels 4 through 7
-remain closed. The next release will need to consume the shop inventory.
+LOCKER ROOM
+Start with one player. Move with WASD, a controller or the touch controls.
+Press M or an unused controller's Start to join. Select opens the character
+lockers. Rename a hero with a keyboard or the on-screen character keyboard.
+An individual character profile stores its name, original hero slot, health,
+mallet tier, score and wallet. Save and load profiles in Character Lockers.
+Each profile is local to the browser; saved profiles refresh at game
+checkpoints, on manual game saves and after shop purchases. Profiles keep
+their original hero slot. Load Saved Team restores the roster and its stage
+clear history from the current saved game; Continue Game restores the exact
+saved game. Import accepts the existing JSON game saves.
+Walking out either side or tapping either door opens the mini map. Floors
+1–3 are always selectable. Choosing a floor starts a new checkpoint with
+your current roster after confirming replacement of an existing game save.
+Level 4 only qualifies after clearing all three stages in the same saved team
+campaign, in any order. It stays unavailable until the level is built.
+Old saves retain gameplay data. Prior clears cannot be inferred reliably:
+a recorded victory is credited, otherwise the clear flags start empty.
+The pause menu can save and return to the locker room. The shop's Locker
+Room button restores the saved team, including its purchases and clear flags.
 
 RETROPIE PORT
 Extract the ZIP into a temporary folder on the Pi. From that folder run
@@ -48,7 +57,10 @@ Keys are Linux button numbers, values are standard Gamepad indices
 Check /pads in the local browser while the launcher is running for diagnostics.
 
 QA
-Simulated four-player pickups and floor wins, both transition skips, shop,
-save reload, insufficient funds, duplicate purchases, joystick conversion
-and local HTTP endpoints tested. No physical Pi/controller or live site
-verification. Before publishing, play through on the target cabinet.
+Automated JavaScript tests exercised both room exits, keyboard and simulated
+controller input, four-player joining, name changes, character profile save
+and reload, level selection, all level and transition handoffs, local saves,
+stage completion flags, Level 4 qualification, shop purchases, and legacy
+save migration. Level 3 boss victory and automatic shop handoff regression
+tests also passed. Physical controllers, real browser/mobile layout and
+RetroPie hardware remain to be tested before deployment.

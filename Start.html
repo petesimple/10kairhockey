@@ -22,13 +22,14 @@ button{font-family:inherit}button:focus-visible,.floor:focus-visible{outline:3px
 <body><main class="shell">
 <section class="panel" aria-label="Main game menu">
 <img class="logo" src="10Klogo.png" alt="10K HOURS: The Air Hockey Quest">
-<p class="edition">DEMO V1.1 RC</p>
+<p class="edition">DEMO V1.2</p>
 <div class="menu" aria-label="Game options">
 <button id="resume" hidden><b>▶ RESUME CURRENT GAME</b><small>Return to the action</small></button>
-<button id="newGame" class="primary"><b>▶ START NEW GAME</b><small>Begin at the 7•6 Clubhouse</small></button>
-<button id="levelSelect"><b>▦ LEVEL SELECT</b><small>Choose a playable floor</small></button>
+<button id="newGame" class="primary"><b>▶ START NEW GAME</b><small>Create a team in the locker room</small></button>
+<button id="levelSelect"><b>▦ LEVEL SELECT</b><small>Return to the locker room map</small></button>
 <button id="loadGame"><b>↻ LOAD GAME</b><small>Continue your local save</small></button>
 <button id="importGame"><b>⇧ LOAD SAVE GAME</b><small>Import a JSON save file</small></button>
+<button id="locker" hidden><b>◀ LOCKER ROOM</b><small>Save team and return to the hub</small></button>
 <button id="saveCurrent" hidden><b>▣ SAVE CURRENT GAME</b><small>Save your current position locally</small></button>
 <button id="exportGame"><b>⇩ DOWNLOAD SAVE</b><small>Keep a portable backup</small></button>
 </div>
@@ -45,7 +46,7 @@ button{font-family:inherit}button:focus-visible,.floor:focus-visible{outline:3px
 <div class="facade" style="--l:28.8%;--t:12.7%;--w:45.6%;--h:8.7%" aria-label="Level 7, under construction"><div class="sign">LEVEL 7<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
 <div class="facade" style="--l:26.4%;--t:24.1%;--w:49.3%;--h:9.1%" aria-label="Level 6, under construction"><div class="sign">LEVEL 6<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
 <div class="facade" style="--l:24.4%;--t:35%;--w:52.2%;--h:9.4%" aria-label="Level 5, under construction"><div class="sign">LEVEL 5<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
-<div class="facade" style="--l:22.4%;--t:46.6%;--w:55.4%;--h:9.6%" aria-label="Level 4, under construction"><div class="sign">LEVEL 4<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
+<div class="facade" style="--l:22.4%;--t:46.6%;--w:55.4%;--h:9.6%" aria-label="Level 4, under construction"><div class="sign" id="fourStatus">LEVEL 4<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
 <button class="floor" data-level="3" style="--l:20.9%;--t:57.5%;--w:57.7%;--h:10.2%" aria-label="Play Level 3, Chicago Bowling Alley"><span>PLAY ▶</span></button>
 <button class="floor" data-level="2" style="--l:19%;--t:69.2%;--w:60.5%;--h:10.1%" aria-label="Play Level 2, Super Rad"><span>PLAY ▶</span></button>
 <button class="floor" data-level="1" style="--l:16.6%;--t:81.1%;--w:64.2%;--h:12.1%" aria-label="Play Level 1, 7•6 Clubhouse"><span>PLAY ▶</span></button>
@@ -55,7 +56,7 @@ button{font-family:inherit}button:focus-visible,.floor:focus-visible{outline:3px
 (()=> {
  const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),embedded=window.parent!==window,active=embedded&&q.get('active')==='1',origin=location.origin==='null'?'*':location.origin;
  const say=s=>$('status').textContent=s;
- function refresh(){const data=GameSave.local(),card=$('savecard');card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · $'+s.coins+' · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Collect coins and sacks. The shop opens after Chicago.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
+ function refresh(){const data=GameSave.local(),card=$('savecard');$('fourStatus').textContent=data?.checkpoint.cleared.length===3?'LEVEL 4 · QUALIFIED · COMING SOON':'LEVEL 4 · CLEAR 1–3';card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · $'+s.coins+' · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Collect coins and sacks. The shop opens after Chicago.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
  function message(action){if(embedded)parent.postMessage({type:'10k-menu',action},origin)}
  function navigate(url){if(embedded)parent.postMessage({type:'10k-menu',action:'navigate',url},origin);else location.href=url}
  let pendingAction=null;
@@ -66,9 +67,11 @@ button{font-family:inherit}button:focus-visible,.floor:focus-visible{outline:3px
   const close=()=>{pendingAction=null;panel.remove();$('newGame').focus()};
   yes.onclick=()=>{close();fn()};no.onclick=close;no.focus();
  }
- function start(level,accepted=false){if(!accepted&&(active||GameSave.local()))return confirmChoice('Replace the local save with a fresh game?',()=>start(level,true));try{GameSave.clearRun();const data=GameSave.fresh(level);try{GameSave.store(data)}catch{}navigate(GameSave.launch(data))}catch(e){say(e.message||'Cannot start game. Enable browser storage.')}}
- $('newGame').onclick=()=>start(1);$('levelSelect').onclick=()=>{$('levelsheet').hidden=!$('levelsheet').hidden;if(!$('levelsheet').hidden)$('levelsheet').querySelector('button').focus()};
- document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>start(Number(b.dataset.level)));
+ function locker(map=false){if(active){parent.postMessage({type:'10k-menu',action:'locker',map},origin)}else navigate('index.html'+(map?'?map=1':''))}
+ $('newGame').onclick=()=>{if(active)confirmChoice('Leave this session and create a new team?',()=>navigate('index.html'));else navigate('index.html')};
+ $('levelSelect').onclick=()=>locker(true);
+ document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>locker(true));
+ $('locker').hidden=!active;$('locker').onclick=()=>locker(false);
  $('loadGame').onclick=()=>{const data=GameSave.local();if(!data)return;if(active)return confirmChoice('Leave this session and load your save?',()=>navigate(GameSave.launch(data)));try{navigate(GameSave.launch(data))}catch(e){say(e.message)}};
  $('importGame').onclick=()=>$('saveFile').click();$('saveFile').onchange=async()=>{const file=$('saveFile').files[0];$('saveFile').value='';if(!file)return;try{const data=await GameSave.importFile(file);if((active||GameSave.local())&&!confirm('Import this save and replace the current local save?'))return;try{GameSave.store(data)}catch{}navigate(GameSave.launch(data))}catch(e){say(e.message)}};
  $('exportGame').onclick=()=>{const data=GameSave.local();if(data)GameSave.download(data)};
