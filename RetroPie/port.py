@@ -19,7 +19,10 @@ def scan():
             idx=int(path.split('js')[-1])
             buttons=mapping(fd,0x84006a34,'H',512)
             axes=mapping(fd,0x80406a32,'B',64)
-            devices[path]=dict(fd=fd,idx=idx,buttons=buttons,axes=axes,pressed={},values={})
+            namebuf=bytearray(128)
+            try: fcntl.ioctl(fd,0x80806a13,namebuf,True); name=namebuf.split(b'\0',1)[0].decode('utf-8','replace')
+            except OSError: name='Linux joystick'
+            devices[path]=dict(fd=fd,idx=idx,name=name,buttons=buttons,axes=axes,pressed={},values={})
         d=devices[path]
         try:
             while True:
@@ -41,6 +44,7 @@ def convert(d):
     if cfg.exists():
         try:custom=json.loads(cfg.read_text()).get(str(d['idx']),{})
         except (ValueError,OSError):pass
+    rawmap=[custom.get(str(i),codes.get(d['buttons'][i] if i<len(d['buttons']) else 0,i)) for i in range(64)]
     for i,down in d['pressed'].items():
         code=d['buttons'][i] if i<len(d['buttons']) else 0
         slot=custom.get(str(i),codes.get(code,i))
@@ -48,7 +52,9 @@ def convert(d):
     a={d['axes'][i] if i<len(d['axes']) else i:v for i,v in d['values'].items()}
     x,y=a.get(0,0),a.get(1,0)
     for j,v in enumerate([a.get(17,0)<-.5,a.get(17,0)>.5,a.get(16,0)<-.5,a.get(16,0)>.5]):b[12+j]|=v
-    return dict(index=d['idx'],id='RetroPie JS'+str(d['idx']),axes=[x,y],buttons=[dict(pressed=v) for v in b])
+    return dict(index=d['idx'],id='RetroPie JS'+str(d['idx']),name=d.get('name','Linux joystick'),axes=[x,y],buttons=[dict(pressed=v) for v in b],
+        rawButtons=[dict(pressed=d['pressed'].get(i,False)) for i in range(64)],rawButtonMap=rawmap,
+        rawAxes=[d['values'].get(i,0) for i in range(max(8,max(d['values'],default=0)+1))])
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host')!='127.0.0.1:8765':return self.send_error(403)
