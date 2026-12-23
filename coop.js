@@ -37,7 +37,7 @@ window.Coop=(()=>{
   const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared),bench:cleanBench(bench,players)};
   write(data);location.href=url(target,data)
  }
- function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.3.0'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
+ function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.3.1'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
   for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade)}
   return target+'?'+q.toString();
  }
@@ -73,7 +73,7 @@ window.Coop=(()=>{
   }
   function held(p,a){
    if(p.id===1&&p.pad==null&&!window.keyboardPilot){
-    const first=[...pads.values()].find(g=>!getPlayers().some(q=>q.pad===g.index)&&(g.buttons.slice(0,4).some(b=>b.pressed)||g.buttons.slice(12,16).some(b=>b.pressed)||g.axes.slice(0,2).some(v=>Math.abs(v)>.4)));
+    const first=[...pads.values()].find(g=>!getPlayers().some(q=>q.pad===g.index)&&(g.buttons.slice(0,6).some(b=>b.pressed)||g.buttons.slice(12,16).some(b=>b.pressed)||g.axes.slice(0,2).some(v=>Math.abs(v)>.4)));
     if(first){p.pad=first.index;p.padId=first.id;refresh()}
    }
    if(keyboard.has(maps[p.id-1][a])||[...touch.values()].some(x=>x.id===p.id&&x.action===a))return true;
@@ -84,7 +84,9 @@ window.Coop=(()=>{
   function clear(){keyboard.clear();for(const gp of Arcade.pads())startHeld.set(gp.index,!!gp.buttons[9]?.pressed);for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
   addEventListener('keydown',e=>{if(window.coopInputPaused||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();if(maps[0].includes(e.code))window.keyboardPilot=true;keyboard.add(e.code)}});
   addEventListener('keyup',e=>keyboard.delete(e.code));addEventListener('blur',clear);addEventListener('pagehide',clear);
-  if(root){root.querySelector('#joinNext').onclick=()=>add();root.querySelector('#claimP1').onclick=()=>{claimP1=!claimP1;refresh()}}
+  if(root){root.querySelector('#joinNext').onclick=()=>add();root.querySelector('#claimP1').onclick=()=>{claimP1=!claimP1;refresh();
+    let n=document.getElementById('consoleNotice');if(!n){n=document.createElement('div');n.id='consoleNotice';document.body.append(n)}n.textContent=claimP1?'PRESS START ON THE PLAYER 1 CONTROLLER':'Controller assignment canceled.';n.hidden=false;setTimeout(()=>{n.hidden=true},6500)
+   }}
   if(mobile){
    mobile.innerHTML='<div class="touchOptions"><span>TOUCH CONTROLS</span>'+heroes.map((h,i)=>'<button data-select="'+(i+1)+'">P'+(i+1)+' '+h.name+'</button>').join('')+'<button data-select="0">ALL</button><button id="touchJoin">JOIN +</button></div>'+heroes.map((h,i)=>{const id=i+1,button=(a,label,cls='')=>'<button class="'+cls+'" data-player="'+id+'" data-action="'+a+'">'+label+'</button>';return '<div class="touchPanel" data-panel="'+id+'"><div class="touchTitle">P'+id+' '+h.name+'</div><div class="pad"><span></span>'+button(2,'▲')+'<span></span>'+button(0,'◀')+'<span></span>'+button(1,'▶')+'<span></span>'+button(3,'▼')+'<span></span></div><div class="actions">'+button(4,'HIT','attack')+button(6,'JUMP','jump')+button(5,'PUCK','puck')+button(7,'DODGE','dodge')+'</div></div>'}).join('');
    mobile.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{clear();all=b.dataset.select==='0';if(!all)selected=Number(b.dataset.select);refresh()});

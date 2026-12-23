@@ -1,27 +1,82 @@
-// Standard Gamepad API on the web. Optional loopback joystick service on RetroPie.
+// Standard browser Gamepad API with an optional RetroPie bridge and per-device remapping.
 window.Arcade=(()=>{
- let remote=[],online=false,last=0;
- const local=location.hostname==='127.0.0.1'&&location.port==='8765';
+ let remote=[],online=false,last=0,capturing=false,captureToken=0;
+ const local=location.hostname==='127.0.0.1'&&location.port==='8765',KEY='10k.controllerProfiles.v1';
+ let profiles={};try{profiles=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+ const actions=['left','right','up','down','strike','puck','jump','dodge','start','select'];
+ const slots={left:14,right:15,up:12,down:13,strike:2,puck:1,jump:0,dodge:3,start:9,select:8};
+ const defaults={left:[14],right:[15],up:[12],down:[13],strike:[2,4],puck:[1],jump:[0],dodge:[3,5],start:[9],select:[8]};
+ const directions={left:[0,-1],right:[0,1],up:[1,-1],down:[1,1]};
  async function poll(){
   try{const r=await fetch('/pads',{cache:'no-store',signal:AbortSignal.timeout(800)});if(!r.ok)throw Error();remote=await r.json();online=true;last=performance.now()}catch{online=false;remote=[]}
   setTimeout(poll,online?25:1200)
  }
  if(local)poll();
- function pads(){
+ function rawPads(){
   if(online&&remote.length&&performance.now()-last<500)return remote;
   try{return Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{return []}
  }
+ const key=g=>JSON.stringify([g.rawButtons?'linux':'browser',g.name||g.id,g.mapping||'',g.rawButtons?.length??g.buttons?.length??0]);
+ const map=g=>profiles[key(g)]||{};
+ const rawButtons=g=>g.rawButtons||g.buttons||[],rawAxes=g=>g.rawAxes||g.axes||[];
+ const pressed=b=>typeof b==='number'?b>.5:!!(b?.pressed||b?.value>.5);
+ const binding=(g,a)=>map(g)[a]||null;
+ const sig=b=>b.type+':'+b.index+':'+(b.sign||0);
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(profiles));return true}catch{return false}}
+ function assign(g,a,b){
+  if(!actions.includes(a))return false;
+  const p={...map(g)};if(b){for(const k of actions)if(p[k]&&sig(p[k])===sig(b))delete p[k];p[a]=b}else delete p[a];
+  profiles[key(g)]=p;return save()
+ }
+ function reset(g){delete profiles[key(g)];return save()}
+ function mapped(g,a){
+  const p=map(g),v=p[a],rb=rawButtons(g),ra=rawAxes(g);
+  if(v)return v.type==='axis'?(Number(ra[v.index])||0)*v.sign>.48:pressed(rb[v.index]);
+  // Explicit bindings take precedence over overlapping automatic browser defaults.
+  const owned=(type,index,sign)=>actions.some(k=>{
+   const other=p[k];if(k===a||other?.type!==type)return false;
+   if(g.rawButtons)return type==='button'&&g.rawButtonMap?.[other.index]===index&&pressed(rb[other.index]);
+   return other.index===index&&(type==='button'||other.sign===sign)
+  });
+  if(defaults[a]?.some(i=>!owned('button',i,0)&&pressed(g.buttons?.[i])))return true;
+  const d=directions[a];return !!d&&!owned('axis',d[0],d[1])&&(Number(g.axes?.[d[0]])||0)*d[1]>.35
+ }
+ function pads(){
+  return rawPads().map(g=>{
+   const buttons=Array.from({length:17},()=>({pressed:false,value:0}));
+   for(const a of actions){const on=mapped(g,a);buttons[slots[a]]={pressed:on,value:on?1:0}}
+   return {id:g.id,index:g.index,mapping:g.mapping,buttons,axes:[0,0]}
+  })
+ }
+ function describe(g,a){const b=binding(g,a);if(!b)return 'AUTO';return b.type==='button'?'BUTTON '+(b.index+1):'AXIS '+(b.index+1)+(b.sign<0?' −':' +')}
+ function signals(g){const out=[];Array.from(rawButtons(g)).forEach((b,index)=>{if(pressed(b))out.push({type:'button',index})});Array.from(rawAxes(g)).forEach((v,index)=>{if(Number.isFinite(v)&&Math.abs(v)>.65&&Math.abs(v)<=1.05)out.push({type:'axis',index,sign:v<0?-1:1})});return out}
+ // Wait for neutral/new physical input and release; never dispatch a captured press to the menu.
+ function capture(g,a,done){
+  const token=++captureToken;capturing=true;let previous=new Set(signals(g).map(sig)),chosen=null,elapsed=0;
+  function tick(){
+   if(token!==captureToken)return;
+   const current=rawPads().find(x=>x.index===g.index&&key(x)===key(g));
+   if(!current||++elapsed>1800){capturing=false;done(null,false);return}
+   const now=signals(current),set=new Set(now.map(sig));
+   if(!chosen)chosen=now.find(b=>!previous.has(sig(b)))||null;
+   else if(!set.has(sig(chosen))){const ok=assign(current,a,chosen);capturing=false;done(chosen,ok);return}
+   previous=set;requestAnimationFrame(tick)
+  }requestAnimationFrame(tick)
+ }
+ function cancelCapture(){captureToken++;capturing=false}
  function edge(callback){
   let first=true,previous={};
   function tick(){
    const next={};
    for(const gp of pads()){
-    const b=i=>!!gp.buttons[i]?.pressed,x=gp.axes[0]||0,y=gp.axes[1]||0;
-    const keys={up:b(12)||y<-.55,down:b(13)||y>.55,left:b(14)||x<-.55,right:b(15)||x>.55,ok:b(0),back:b(1),start:b(9),select:b(8)};
-    for(const [key,v] of Object.entries(keys)){const id=gp.index+':'+key;next[id]=v;if(!first&&v&&!previous[id]&&!document.hidden)callback(key,gp)}
+    const b=i=>!!gp.buttons[i]?.pressed;
+    const keys={up:b(12),down:b(13),left:b(14),right:b(15),ok:b(0),back:b(1),start:b(9),select:b(8)};
+    for(const [k,v] of Object.entries(keys)){const id=gp.index+':'+k;next[id]=v;if(!first&&v&&!previous[id]&&!document.hidden&&!capturing)callback(k,gp)}
    }
    previous=next;first=false;requestAnimationFrame(tick)
   }requestAnimationFrame(tick)
  }
- return{pads,edge}
+ function sound(fallback=true){try{const v=localStorage.getItem('10k.sound');return v===null?fallback:v==='1'}catch{return fallback}}
+ function setSound(on){try{localStorage.setItem('10k.sound',on?'1':'0')}catch{}}
+ return{pads,rawPads,edge,actions,assign,reset,describe,key,capture,cancelCapture,isCapturing:()=>capturing,sound,setSound}
 })();

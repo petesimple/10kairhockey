@@ -1,5 +1,29 @@
-10K HOURS | Demo 1.3.0: The Idaho Potato State Games
+10K HOURS | Demo 1.3.1: Console Controls & Settings Locker
 ==================================================
+
+CONSOLE UPDATE
+- Full viewport 16:9 gameplay on desktop and kiosk screens. Touch controls
+  remain available on supported small or touch displays.
+- The gold Settings Locker in the locker room opens the shared settings menu;
+  tap it or approach it and press A / E. SELECT or ESC opens Pause everywhere.
+- Pause > Settings > Controller Mapping: connect a controller in gamepad mode,
+  choose HIT / MALLET, then press and release the physical button. Remap
+  other actions as needed. Choose the next device to map additional models.
+  Browser mappings are stored locally by controller identity/mode. Identical
+  controllers with identical IDs share their mapping. Reset returns to Auto.
+- Automatic defaults retain X / Square for hit and provide L1 as an alternate.
+- Settings contains sound, fullscreen, controller assignment, join, restart,
+  save/team tools and keyboard help. Character lockers and save/resume remain
+  on Pause. The old below-canvas controls are no longer displayed.
+- RetroPie bridge now exposes raw button and axis data for calibration while
+  keeping standard Linux mappings and the previous mapping.json override.
+- Automated simulation verified a nonstandard controller button 7 triggers
+  a mallet attack after capture, including after moving to a new level.
+- Physical 8BitDo and real display testing remain necessary: the sandbox
+  Chromium executable was unavailable for a visual browser test.
+- Upload all changed files together (v=1.3.1 cache version). For RetroPie,
+  rerun the included installer from the extracted folder. Local saves remain.
+
 Level 4 is playable after clearing floors 1–3 with the current team.
 The stairway shop now opens into Idaho instead of a demo dead end.
 Move right to left. The Big Spud throws bouncing potato grenades.

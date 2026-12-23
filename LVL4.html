@@ -1,4 +1,23 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>10K HOURS | Idaho Potato State Games</title><style>*{box-sizing:border-box}body{margin:0;background:#10091f;color:#f8e9ff;font:15px monospace;display:grid;place-items:center;min-height:100vh}main{width:min(100%,1200px);padding:8px}canvas{width:100%;aspect-ratio:16/9;image-rendering:pixelated;border:3px solid #a855e8;box-shadow:0 0 35px #6c229c77;background:#170d2b}p{line-height:1.6;margin:10px 0}button{background:#6a27b7;border:2px solid #f7a6f1;color:white;padding:9px 17px;font-weight:bold;cursor:pointer}b{color:#ffe275}.hint{color:#cdb8e0}</style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>10K HOURS | Idaho Potato State Games</title><style>*{box-sizing:border-box}body{margin:0;background:#10091f;color:#f8e9ff;font:15px monospace;display:grid;place-items:center;min-height:100vh}main{width:min(100%,1200px);padding:8px}canvas{width:100%;aspect-ratio:16/9;image-rendering:pixelated;border:3px solid #a855e8;box-shadow:0 0 35px #6c229c77;background:#170d2b}p{line-height:1.6;margin:10px 0}button{background:#6a27b7;border:2px solid #f7a6f1;color:white;padding:9px 17px;font-weight:bold;cursor:pointer}b{color:#ffe275}.hint{color:#cdb8e0}</style><style id="consoleStyle">
+[hidden]{display:none!important}
+#openMenu{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:7;font:bold 12px monospace;padding:8px 11px;background:#191229d9;border:1px solid #c19be5;color:#fff;box-shadow:none;opacity:.88}
+#openMenu:focus-visible,#openMenu:hover{opacity:1;outline:2px solid #ffe28b}
+#gamePauseCard button:focus-visible{outline:3px solid #ffe28b!important;outline-offset:2px}
+#gamePauseCard button:disabled{opacity:.4;cursor:default!important}
+
+html,body{margin:0;background:#090713;min-height:100dvh}
+body{display:grid;place-items:center;overflow:hidden}
+main{position:relative;width:min(100vw,calc(100dvh * 16 / 9));max-width:none;padding:0!important;margin:0 auto}
+canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;box-shadow:none}
+#coopControls,.console-legacy,#saveStatus,main>.hint,main>header,#summary,#status{display:none!important}
+#nextLevel{position:fixed;z-index:6;bottom:24px;left:50%;transform:translateX(-50%);margin:0!important;width:auto!important;max-width:76vw;text-align:center;border:2px solid #ffdf63;box-shadow:0 3px 0 #160c28}
+#consoleNotice{position:fixed;top:10%;left:50%;transform:translateX(-50%);max-width:90vw;padding:10px 16px;z-index:8;background:#191229ed;border:2px solid #ffdc82;color:#fff;font:bold 13px monospace;text-align:center;pointer-events:none}
+.stage{margin:0;border:0;box-shadow:none}
+#settingsLocker{position:absolute;left:40.8%;top:16%;height:51%;width:7%;color:transparent;background:transparent;border:0;box-shadow:none;padding:0;cursor:pointer}
+#settingsLocker:hover,#settingsLocker:focus-visible{background:#ffe28b22;outline:2px solid #ffe28b}
+@media (pointer:coarse),(max-width:800px){body{overflow:auto;display:block}main{width:100%;padding:0}#openMenu{top:8px;bottom:auto}#touchControls{padding:4px 4px 10px;margin:0 auto}#nextLevel{bottom:8px}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:600px){main{width:min(100vw,calc((100dvh - 158px)*16 / 9))}#touchControls{position:fixed;bottom:0;left:0;right:0;z-index:5;justify-content:center;gap:2px;background:#0c091add;max-height:155px;overflow:auto}#touchControls .touchOptions{gap:3px;margin:0}#touchControls .touchOptions button{min-height:22px;padding:2px 6px}#touchControls .pad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,32px);gap:2px}#touchControls .actions{grid-template-columns:repeat(2,55px);grid-template-rows:repeat(2,45px);gap:4px}#touchControls .touchTitle{display:none}}
+</style>
 <style id="mobile-style">
 html,body{overscroll-behavior:none}canvas{display:block;touch-action:none}
 #touchControls{display:none;user-select:none;-webkit-user-select:none;touch-action:none;margin:8px 0 2px;gap:12px}
@@ -19,9 +38,9 @@ html,body{overscroll-behavior:none}canvas{display:block;touch-action:none}
 @media (pointer:coarse),(max-width:800px){#touchControls{display:flex;flex-wrap:wrap;justify-content:center}main{padding:4px}p{font-size:12px}}
 @media (max-width:480px){#touchControls .pad{grid-template-columns:repeat(3,43px);grid-template-rows:repeat(3,43px)}#touchControls .actions{grid-template-columns:repeat(2,60px);grid-template-rows:repeat(2,62px)}#touchControls .touchPanel{gap:4px}}
 </style>
-<main><div id="bootStatus" role="status" style="padding:10px;color:#ffe57c;background:#211334;font: bold 14px monospace">Loading game…</div><script>(()=>{let ready=false;const el=document.getElementById('bootStatus');window.GameBoot={ready(){if(!ready){ready=true;el.hidden=true}}};function fail(msg){if(ready)return;el.hidden=false;el.textContent='Unable to start game: '+msg+' • Refresh this page (Ctrl/Command + Shift + R). Your saved game is not erased.'}addEventListener('error',e=>fail(e.message||'A game script could not load'),true);addEventListener('unhandledrejection',e=>fail(e.reason?.message||'Startup failed'));})();</script><canvas id="game" width="960" height="540"></canvas><div id="coopControls" style="margin:10px 0;color:#ffe57c"><div id="partyStatus" aria-live="polite"></div><button id="openMenu">Ⅱ PAUSE</button> <button id="joinNext">JOIN PLAYER (M)</button> <button id="claimP1">Assign P1 controller</button><p class="hint">Controller: SELECT to pause • START to join • Left stick / D-pad move • X / Square hit • B / Circle puck • A / Cross jump • Y / Triangle dodge</p></div><div id="touchControls" aria-label="Mobile game controls"></div><p><b>P1:</b> WASD / F G Space E　 <b>P2:</b> Arrows / / . Right Shift Enter<br><b>P3:</b> IJKL / U O P H　 <b>P4:</b> Num 4 6 8 2 / 7 9 0 1<br>Actions: move, strike, puck, jump, dodge.　<button id="saveGame">SAVE GAME</button> <button id="restart">Restart</button> <button id="sound">Sound: On</button></p><p id="saveStatus" aria-live="polite" style="color:#8df8df;margin:4px 0"></p><p class="hint">Press M or START on an unused controller to join. One keyboard supports four slots; controllers can be mixed with keyboard and touch.</p></main><script src="arcade.js?v=1.3.0"></script><script src="coop.js?v=1.3.0"></script><script src="economy.js?v=1.3.0"></script><script src="save.js?v=1.3.0"></script><script src="pause.js?v=1.3.0"></script><script src="potato-art.js?v=1.3.0"></script><script src="idaho-bg.js?v=1.3.0"></script><script>
+<main><div id="bootStatus" role="status" style="padding:10px;color:#ffe57c;background:#211334;font: bold 14px monospace">Loading game…</div><script>(()=>{let ready=false;const el=document.getElementById('bootStatus');window.GameBoot={ready(){if(!ready){ready=true;el.hidden=true}}};function fail(msg){if(ready)return;el.hidden=false;el.textContent='Unable to start game: '+msg+' • Refresh this page (Ctrl/Command + Shift + R). Your saved game is not erased.'}addEventListener('error',e=>fail(e.message||'A game script could not load'),true);addEventListener('unhandledrejection',e=>fail(e.reason?.message||'Startup failed'));})();</script><canvas id="game" width="960" height="540"></canvas><button id="openMenu" aria-label="Pause game">Ⅱ PAUSE</button><div id="coopControls" style="margin:10px 0;color:#ffe57c"><div id="partyStatus" aria-live="polite"></div><button id="joinNext">JOIN PLAYER (M)</button> <button id="claimP1">Assign P1 controller</button><p class="hint">Controller: SELECT to pause • START to join • Left stick / D-pad move • X / Square hit • B / Circle puck • A / Cross jump • Y / Triangle dodge</p></div><div id="touchControls" aria-label="Mobile game controls"></div><p class="console-legacy"><b>P1:</b> WASD / F G Space E　 <b>P2:</b> Arrows / / . Right Shift Enter<br><b>P3:</b> IJKL / U O P H　 <b>P4:</b> Num 4 6 8 2 / 7 9 0 1<br>Actions: move, strike, puck, jump, dodge.　<button id="saveGame">SAVE GAME</button> <button id="restart">Restart</button> <button id="sound">Sound: On</button></p><p id="saveStatus" aria-live="polite" style="color:#8df8df;margin:4px 0"></p><p class="hint">Press M or START on an unused controller to join. One keyboard supports four slots; controllers can be mixed with keyboard and touch.</p></main><script src="arcade.js?v=1.3.1"></script><script src="coop.js?v=1.3.1"></script><script src="economy.js?v=1.3.1"></script><script src="save.js?v=1.3.1"></script><script src="pause.js?v=1.3.1"></script><script src="potato-art.js?v=1.3.1"></script><script src="idaho-bg.js?v=1.3.1"></script><script>
 const c=document.getElementById('game'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
-const W=3000,H=540,keys=new Set();let players=[],enemies=[],pucks=[],grenades=[],blasts=[],fx=[],drops=[],camera=0,t=0,stage=0,spawned=0,bossSpawn=false,win=false,over=false,shake=0,sound=true,ctx=null,notice='',noticeTime=0;
+const W=3000,H=540,keys=new Set();let players=[],enemies=[],pucks=[],grenades=[],blasts=[],fx=[],drops=[],camera=0,t=0,stage=0,spawned=0,bossSpawn=false,win=false,over=false,shake=0,sound=Arcade.sound(),ctx=null,notice='',noticeTime=0;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function audio(freq=320,dur=.07,type='square',vol=.035){if(!sound)return;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(60,freq*.65),ctx.currentTime+dur);v.gain.setValueAtTime(vol,ctx.currentTime);v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+dur);o.connect(v).connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur)}catch(e){}}
 const LEVEL=4,DIR=-1;
@@ -39,7 +58,7 @@ const LEVEL=4,DIR=-1;
  if(!GameSave.qualified(checkpoint.cleared)){
   const prior=GameSave.local();
   if(GameSave.qualified(prior?.checkpoint.cleared)){checkpoint={...prior.checkpoint,nextLevel:4,players:prior.scene?.players||prior.checkpoint.players,hours:prior.checkpoint.hours+Math.floor((prior.scene?.t||0)/20)}}
-  else{location.replace('index.html?team=1&map=1&v=1.3.0');throw Error('Clear Levels 1–3 to unlock Idaho.')}
+  else{location.replace('index.html?team=1&map=1&v=1.3.1');throw Error('Clear Levels 1–3 to unlock Idaho.')}
  }
  function leavePlayer(id){
   const p=players.find(a=>a.id===id);if(!p||players.length<=1)return;
@@ -52,7 +71,7 @@ const LEVEL=4,DIR=-1;
  }
  function rejoinPlayer(id){const oldPlayers=players.slice(),oldBench=checkpoint.bench.slice(),oldCP=checkpoint.players.slice(),oldOver=over;const p=joinPlayer(id);if(p){if(!win&&p.hp>0)over=false;try{saveSnapshot()}catch(e){players=oldPlayers;checkpoint.bench=oldBench;checkpoint.players=oldCP;over=oldOver;throw e}controls.refresh()}return p}
  function joinPlayer(id){if(players.some(p=>p.id===id))return null;const parked=Coop.takeBench(id,checkpoint.bench,players);checkpoint.bench=checkpoint.bench.filter(a=>a.id!==id);if(parked&&!checkpoint.players.some(a=>a.id===id))checkpoint.players.push({...parked});const live=players.filter(p=>p.hp>0),anchor=live[0]||players[0];const p=makePlayer(parked||GameSave.newCharacter(id),clamp(anchor.x-DIR*55,Math.max(30,camera+40),Math.min(W-35,camera+920)),clamp(anchor.y+(id%2?30:-30),375,490));players.push(p);players.sort((a,b)=>a.id-b.id);notice=p.name+' JOINED THE GAME!';noticeTime=150;return p}
- document.getElementById('restart').onclick=reset;document.getElementById('sound').onclick=()=>{sound=!sound;document.getElementById('sound').textContent='Sound: '+(sound?'On':'Off')};
+ document.getElementById('restart').onclick=reset;document.getElementById('sound').onclick=()=>{sound=!sound;Arcade.setSound(sound);document.getElementById('sound').textContent='Sound: '+(sound?'On':'Off')};
 addEventListener('keydown',e=>{if(e.code==='KeyR'&&!gameMenu?.isOpen()&&(win||over))reset()});
  controls=Coop.attach({getPlayers:()=>players,getBench:()=>checkpoint.bench,join:joinPlayer,canJoin:()=>!win&&!over&&!gameMenu?.isOpen()});
  function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}function txt(s,x,y,n=17,col='#fff',align='left'){g.font=`bold ${n}px monospace`;g.textAlign=align;g.fillStyle='#170a28';g.fillText(s,x+2,y+2);g.fillStyle=col;g.fillText(s,x,y);g.textAlign='left'}
@@ -185,7 +204,7 @@ const shopButton=document.createElement('button');shopButton.id='nextLevel';shop
  function enterShop(){
   if(!win||shopLeaving||gameMenu?.isOpen())return;
   shopLeaving=true;
-  try{saveSnapshot();location.href='index.html?team=1&map=1&v=1.3.0'}
+  try{saveSnapshot();location.href='index.html?team=1&map=1&v=1.3.1'}
   catch(e){shopLeaving=false;shopError=true;document.getElementById('saveStatus').textContent='Save failed: '+e.message}
  }
  shopButton.onclick=enterShop;
@@ -210,7 +229,7 @@ function saveSnapshot(){
   ({camera,t,stage,spawned,bossSpawn,win,over,sound}=sc);shake=0;notice='GAME LOADED';noticeTime=150;
   document.getElementById('sound').textContent='Sound: '+(sound?'On':'Off');controls.clear();controls.refresh();syncNext();
  }
- reset();if(restored)restoreSnapshot(restored);
+ reset();if(restored)restoreSnapshot(restored);sound=Arcade.sound(sound);document.getElementById("sound").textContent="Sound: "+(sound?"On":"Off");
  const initialMenu=false;
  // A normal visit to the site opens the menu; subsequent gameplay pages retain the same menu option.
  gameMenu=GameSave.mount({initial:initialMenu,save:saveSnapshot,getPlayers:()=>players,getBench:()=>checkpoint.bench,leave:leavePlayer,rejoin:rejoinPlayer,onPause:()=>{controls.clear();try{ctx?.suspend()?.catch(()=>{})}catch{}},onResume:()=>{controls.clear();controls.refresh();try{ctx?.resume()?.catch(()=>{})}catch{}}});
