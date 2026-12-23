@@ -8,16 +8,16 @@ window.Coop=(()=>{
  {name:'Jeorgia',skin:'#d59b72',hair:'#ef5eac',outfit:'#e15b72',trim:'#ffdb75',color:'#ff9e73',atlas:1,filter:'hue-rotate(75deg)'}
  ];
  const maps=[
- ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','Space','KeyE'],
- ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Slash','Period','ShiftRight','Enter'],
- ['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO','KeyP','KeyH'],
- ['Numpad4','Numpad6','Numpad8','Numpad2','Numpad7','Numpad9','Numpad0','Numpad1']
+ ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','Space','KeyE','KeyC','KeyV'],
+ ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Slash','Period','ShiftRight','Enter','Comma','Quote'],
+ ['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO','KeyP','KeyH','KeyN','KeyB'],
+ ['Numpad4','Numpad6','Numpad8','Numpad2','Numpad7','Numpad9','Numpad0','Numpad1','Numpad3','Numpad5']
  ];
- const actions=['left','right','up','down','strike','puck','jump','dodge'];
+ const actions=['left','right','up','down','strike','puck','jump','dodge','zig','energy'];
  const num=(v,d,min,max)=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?d:Math.max(min,Math.min(max,Math.trunc(Number(v))));
  const cleanName=(v,id)=>typeof v==='string'&&v.trim()?Array.from(v.trim().replace(/[\x00-\x1f\x7f]/g,'')).slice(0,12).join('')||heroes[id-1].name:heroes[id-1].name;
- const cleanClears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3,4].includes(n)))].sort():[];
- const clean=(p,id)=>({id,name:cleanName(p?.name,id),profileId:typeof p?.profileId==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(p.profileId)?p.profileId:'',coins:num(p?.coins,0,0,999999),score:num(p?.score,0,0,99999999),hp:num(p?.hp,100,0,100),upgrade:num(p?.upgrade,0,0,9),pad:Number.isInteger(p?.pad)&&p.pad>=0?p.pad:null,padId:typeof p?.padId==='string'?p.padId:''});
+ const cleanClears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3,4,5].includes(n)))].sort():[];
+ const clean=(p,id)=>({id,name:cleanName(p?.name,id),profileId:typeof p?.profileId==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(p.profileId)?p.profileId:'',coins:num(p?.coins,0,0,999999),score:num(p?.score,0,0,99999999),hp:num(p?.hp,100,0,100),upgrade:num(p?.upgrade,0,0,9),zig:p?.zig===true,energy:p?.energy===true,pad:Number.isInteger(p?.pad)&&p.pad>=0?p.pad:null,padId:typeof p?.padId==='string'?p.padId:''});
  function cleanBench(list,players=[]){return Array.isArray(list)?list.slice(0,4).filter(p=>p&&Number.isInteger(p.id)&&p.id>=1&&p.id<=4&&!players.some(a=>a.id===p.id)).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).map(p=>clean(p,p.id)):[]}
  function park(p,bench){const x=clean(p,p.id);if(!x.profileId)x.profileId=GameSave.newCharacter(p.id).profileId;GameSave.saveCharacters([x]);return [...bench.filter(a=>a.id!==p.id),x].sort((a,b)=>a.id-b.id)}
  function takeBench(id,bench,players){const p=bench.find(a=>a.id===id);if(!p)return null;const x={...p};if(players.some(a=>a.pad!=null&&a.pad===x.pad)){x.pad=null;x.padId=''}return x}
@@ -28,7 +28,7 @@ window.Coop=(()=>{
   const ids=fromURL?(q.get('roster')||[1,2,3,4].filter(i=>q.has('p'+i)).join(',')).split(',').map(Number):saved?.players?.map((p,i)=>Number(p.id??i+1))||[1];
   const valid=[...new Set(ids.filter(i=>Number.isInteger(i)&&i>=1&&i<=4))].sort((a,b)=>a-b);
   if(!valid.length)valid.push(1);
-  const players=valid.map(id=>{const old=saved?.players?.find((p,i)=>Number(p.id??i+1)===id);return clean(fromURL?{...old,name:q.get('n'+id)??old?.name,profileId:q.get('ch'+id)??old?.profileId,coins:q.get('c'+id)??old?.coins,score:q.get('p'+id),hp:q.get('h'+id),upgrade:q.get('u'+id)}:old,id)});
+  const players=valid.map(id=>{const old=saved?.players?.find((p,i)=>Number(p.id??i+1)===id);return clean(fromURL?{...old,name:q.get('n'+id)??old?.name,profileId:q.get('ch'+id)??old?.profileId,coins:q.get('c'+id)??old?.coins,score:q.get('p'+id),hp:q.get('h'+id),upgrade:q.get('u'+id),zig:q.has('z'+id)?q.get('z'+id)==='1':old?.zig,energy:q.has('en'+id)?q.get('en'+id)==='1':old?.energy}:old,id)});
   let bench=saved?.bench||[];if(q.has('bench'))try{bench=JSON.parse(q.get('bench'))}catch{bench=[]}
   return {version:2,nextLevel:level,players,bench:cleanBench(bench,players),hours:num(fromURL?q.get('hours'):saved?.hours,124,0,99999999),cleared:cleanClears(q.has('cleared')?q.get('cleared').split(',').map(Number):saved?.cleared)};
  }
@@ -37,8 +37,8 @@ window.Coop=(()=>{
   const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared),bench:cleanBench(bench,players)};
   write(data);location.href=url(target,data)
  }
- function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.3.1'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
-  for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade)}
+ function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.4.0'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
+  for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade);q.set('z'+p.id,p.zig?'1':'0');q.set('en'+p.id,p.energy?'1':'0')}
   return target+'?'+q.toString();
  }
  function sprite(ctx,atlas,id,frame,state,x,y,w,h,flip=false){
@@ -55,7 +55,7 @@ window.Coop=(()=>{
    root.querySelector('#partyStatus').textContent=list.length+'/4 PLAYERS  •  '+list.map(p=>'P'+p.id+' '+p.name+(p.pad!=null?' 🎮':'')).join('  |  ');
    root.querySelector('#joinNext').disabled=list.length>=4||!canJoin();
    root.querySelector('#claimP1').textContent=claimP1?'Press START on P1 controller':'Assign P1 controller';
-   if(mobile){mobile.querySelectorAll('[data-select]').forEach(b=>{let id=Number(b.dataset.select);b.hidden=id>0&&!player(id);if(id>0&&player(id))b.textContent='P'+id+' '+player(id).name;b.classList.toggle('selected',id===selected&&!all||id===0&&all)});mobile.querySelectorAll('.touchPanel').forEach(p=>{let id=Number(p.dataset.panel);p.hidden=!player(id)||(!all&&selected!==id);const title=p.querySelector('.touchTitle');if(title&&player(id))title.textContent='P'+id+' '+player(id).name});}
+   if(mobile){mobile.querySelectorAll('[data-select]').forEach(b=>{let id=Number(b.dataset.select);b.hidden=id>0&&!player(id);if(id>0&&player(id))b.textContent='P'+id+' '+player(id).name;b.classList.toggle('selected',id===selected&&!all||id===0&&all)});mobile.querySelectorAll('.touchPanel').forEach(p=>{let id=Number(p.dataset.panel);p.hidden=!player(id)||(!all&&selected!==id);const title=p.querySelector('.touchTitle');if(title&&player(id))title.textContent='P'+id+' '+player(id).name;p.querySelectorAll('.special').forEach(b=>{const enabled=Number(b.dataset.action)===8?player(id)?.zig:player(id)?.energy;b.disabled=!enabled;b.title=enabled?'Special attack ready':'Collect equipment in Photon Blitz'})});}
    onUpdate?.();
   }
   function poll(){
@@ -73,13 +73,13 @@ window.Coop=(()=>{
   }
   function held(p,a){
    if(p.id===1&&p.pad==null&&!window.keyboardPilot){
-    const first=[...pads.values()].find(g=>!getPlayers().some(q=>q.pad===g.index)&&(g.buttons.slice(0,6).some(b=>b.pressed)||g.buttons.slice(12,16).some(b=>b.pressed)||g.axes.slice(0,2).some(v=>Math.abs(v)>.4)));
+    const first=[...pads.values()].find(g=>!getPlayers().some(q=>q.pad===g.index)&&(g.buttons.slice(0,8).some(b=>b.pressed)||g.buttons.slice(12,16).some(b=>b.pressed)||g.axes.slice(0,2).some(v=>Math.abs(v)>.4)));
     if(first){p.pad=first.index;p.padId=first.id;refresh()}
    }
    if(keyboard.has(maps[p.id-1][a])||[...touch.values()].some(x=>x.id===p.id&&x.action===a))return true;
    const gp=pads.get(p.pad);if(!gp||(p.padId&&gp.id!==p.padId))return false;
    const b=i=>!!gp.buttons[i]?.pressed, x=gp.axes[0]||0,y=gp.axes[1]||0;
-   return [x<-.35||b(14),x>.35||b(15),y<-.35||b(12),y>.35||b(13),b(2),b(1),b(0),b(3)||b(5)][a];
+   return [x<-.35||b(14),x>.35||b(15),y<-.35||b(12),y>.35||b(13),b(2),b(1),b(0),b(3)||b(5),b(6),b(7)][a];
   }
   function clear(){keyboard.clear();for(const gp of Arcade.pads())startHeld.set(gp.index,!!gp.buttons[9]?.pressed);for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
   addEventListener('keydown',e=>{if(window.coopInputPaused||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();if(maps[0].includes(e.code))window.keyboardPilot=true;keyboard.add(e.code)}});
@@ -88,10 +88,11 @@ window.Coop=(()=>{
     let n=document.getElementById('consoleNotice');if(!n){n=document.createElement('div');n.id='consoleNotice';document.body.append(n)}n.textContent=claimP1?'PRESS START ON THE PLAYER 1 CONTROLLER':'Controller assignment canceled.';n.hidden=false;setTimeout(()=>{n.hidden=true},6500)
    }}
   if(mobile){
-   mobile.innerHTML='<div class="touchOptions"><span>TOUCH CONTROLS</span>'+heroes.map((h,i)=>'<button data-select="'+(i+1)+'">P'+(i+1)+' '+h.name+'</button>').join('')+'<button data-select="0">ALL</button><button id="touchJoin">JOIN +</button></div>'+heroes.map((h,i)=>{const id=i+1,button=(a,label,cls='')=>'<button class="'+cls+'" data-player="'+id+'" data-action="'+a+'">'+label+'</button>';return '<div class="touchPanel" data-panel="'+id+'"><div class="touchTitle">P'+id+' '+h.name+'</div><div class="pad"><span></span>'+button(2,'▲')+'<span></span>'+button(0,'◀')+'<span></span>'+button(1,'▶')+'<span></span>'+button(3,'▼')+'<span></span></div><div class="actions">'+button(4,'HIT','attack')+button(6,'JUMP','jump')+button(5,'PUCK','puck')+button(7,'DODGE','dodge')+'</div></div>'}).join('');
+   for(const event of ['selectstart','contextmenu','dragstart'])mobile.addEventListener(event,e=>e.preventDefault());
+   mobile.innerHTML='<div class="touchOptions"><span>TOUCH CONTROLS</span>'+heroes.map((h,i)=>'<button data-select="'+(i+1)+'">P'+(i+1)+' '+h.name+'</button>').join('')+'<button data-select="0">ALL</button><button id="touchJoin">JOIN +</button></div>'+heroes.map((h,i)=>{const id=i+1,button=(a,label,cls='')=>'<button class="'+cls+'" data-player="'+id+'" data-action="'+a+'">'+label+'</button>';return '<div class="touchPanel" data-panel="'+id+'"><div class="touchTitle">P'+id+' '+h.name+'</div><div class="pad"><span></span>'+button(2,'▲')+'<span></span>'+button(0,'◀')+'<span></span>'+button(1,'▶')+'<span></span>'+button(3,'▼')+'<span></span></div><div class="actions">'+button(4,'HIT','attack')+button(6,'JUMP','jump')+button(5,'PUCK','puck')+button(7,'DODGE','dodge')+button(8,'ZIG','special zig')+button(9,'ENERGY','special energy')+'</div></div>'}).join('');
    mobile.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{clear();all=b.dataset.select==='0';if(!all)selected=Number(b.dataset.select);refresh()});
    mobile.querySelector('#touchJoin').onclick=()=>{const p=add();if(p){selected=p.id;all=false;refresh()}};
-   mobile.querySelectorAll('[data-action]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='mouse'&&e.button!==0)return;b.setPointerCapture(e.pointerId);touch.set(e.pointerId,{id:Number(b.dataset.player),action:Number(b.dataset.action),button:b});b.classList.add('pressed')});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{const old=touch.get(e.pointerId);touch.delete(e.pointerId);if(old&&![...touch.values()].some(x=>x.button===old.button))old.button.classList.remove('pressed')});b.addEventListener('contextmenu',e=>e.preventDefault())});
+   mobile.querySelectorAll('[data-action]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled||(e.pointerType==='mouse'&&e.button!==0))return;try{b.setPointerCapture(e.pointerId)}catch{}touch.set(e.pointerId,{id:Number(b.dataset.player),action:Number(b.dataset.action),button:b});b.classList.add('pressed')});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{const old=touch.get(e.pointerId);touch.delete(e.pointerId);if(old&&![...touch.values()].some(x=>x.button===old.button))old.button.classList.remove('pressed')});b.addEventListener('contextmenu',e=>e.preventDefault())});
   }
   refresh();return {poll,held,refresh,clear};
  }

@@ -1,0 +1,58 @@
+{
+  "cellWidth": 260,
+  "cellHeight": 245,
+  "rows": [
+    "crew1",
+    "crew2",
+    "screen",
+    "sammy",
+    "chelsea"
+  ],
+  "columns": [
+    {
+      "state": "idle",
+      "frame": 0
+    },
+    {
+      "state": "walk",
+      "frame": 0
+    },
+    {
+      "state": "walk",
+      "frame": 1
+    },
+    {
+      "state": "walk",
+      "frame": 2
+    },
+    {
+      "state": "walk",
+      "frame": 3
+    },
+    {
+      "state": "attack",
+      "frame": 2
+    },
+    {
+      "state": "throw",
+      "frame": 0
+    },
+    {
+      "state": "throw",
+      "frame": 3
+    },
+    {
+      "state": "throw",
+      "frame": 5
+    },
+    {
+      "state": "hurt",
+      "frame": 0
+    }
+  ],
+  "anchor": {
+    "x": 130,
+    "y": 237
+  },
+  "note": "Transparent reference atlas; game renders identical animation poses using photon-art.js."
+}

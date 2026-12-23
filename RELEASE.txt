@@ -1,117 +1,54 @@
-10K HOURS | Demo 1.3.1: Console Controls & Settings Locker
-==================================================
+10K HOURS | Demo 1.4.0: PHOTON BLITZ
 
-CONSOLE UPDATE
-- Full viewport 16:9 gameplay on desktop and kiosk screens. Touch controls
-  remain available on supported small or touch displays.
-- The gold Settings Locker in the locker room opens the shared settings menu;
-  tap it or approach it and press A / E. SELECT or ESC opens Pause everywhere.
-- Pause > Settings > Controller Mapping: connect a controller in gamepad mode,
-  choose HIT / MALLET, then press and release the physical button. Remap
-  other actions as needed. Choose the next device to map additional models.
-  Browser mappings are stored locally by controller identity/mode. Identical
-  controllers with identical IDs share their mapping. Reset returns to Auto.
-- Automatic defaults retain X / Square for hit and provide L1 as an alternate.
-- Settings contains sound, fullscreen, controller assignment, join, restart,
-  save/team tools and keyboard help. Character lockers and save/resume remain
-  on Pause. The old below-canvas controls are no longer displayed.
-- RetroPie bridge now exposes raw button and axis data for calibration while
-  keeping standard Linux mappings and the previous mapping.json override.
-- Automated simulation verified a nonstandard controller button 7 triggers
-  a mallet attack after capture, including after moving to a new level.
-- Physical 8BitDo and real display testing remain necessary: the sandbox
-  Chromium executable was unavailable for a visual browser test.
-- Upload all changed files together (v=1.3.1 cache version). For RetroPie,
-  rerun the included installer from the extracted folder. Local saves remain.
+INSTALL
+Upload the contents of this ZIP to the root of your existing GitHub Pages
+repository, preserving filenames and the RetroPie folder. Overwrite matching
+files. Do not delete your existing README, LICENSE or Archive. Cache version
+1.4.0 is used throughout. Hard refresh if a cached HTML page remains.
+For local testing, run python3 -m http.server 8080 in the extracted directory.
+For RetroPie, use the existing RetroPie installer to refresh the port files.
 
-Level 4 is playable after clearing floors 1–3 with the current team.
-The stairway shop now opens into Idaho instead of a demo dead end.
-Move right to left. The Big Spud throws bouncing potato grenades.
-Watch for the flashing danger ring, jump or dodge clear before the blast.
-Levels 5–7 remain under construction. Return to the locker room after Idaho.
-Original pixel artwork: potato-art.js, idaho-bg.js, idaho-sprites.png.
-The PNG is a reference atlas; the live game renders the frame poses directly.
-Save format remains compatible with previous releases, including shop saves.
-All HTML and JS files are versioned for cache safety.
-Upload all files together to the GitHub Pages root. Keep README/LICENSE/Archive.
+LEVEL 5
+Clear levels 1 through 4 to open Photon Blitz on the locker room map.
+After Idaho's victory, Enter Photon Blitz carries the team to Level 5.
+The new neon arena scrolls right. Photon crew members attack in waves.
+Blitz-O-Tron is the first miniboss: a walking scoreboard fires upward,
+then strikes the marked danger circle. Jump or move away from the warning.
+A hit freezes a hero for 5–10 seconds of gameplay. Pause stops the timer.
+Defeat the miniboss to open the gate and find the energy grenade equipment.
+Sammy and Chelsea form the final doubles boss. Sammy launches rainbow arrows;
+Chelsea throws fictional space beer cans. Both must be defeated.
+Floors 6 and 7 are not yet built; victory returns players to the locker room.
 
-LOCKER ROOM
-Start with one player. Move with WASD, a controller or the touch controls.
-Press M or an unused controller's Start to join. Use the Characters button
-for lockers. Select opens Pause. Rename a hero with a keyboard or the on-screen character keyboard.
-An individual character profile stores its name, original hero slot, health,
-mallet tier, score and wallet. Save and load profiles in Character Lockers.
-Each profile is local to the browser; saved profiles refresh at game
-checkpoints, on manual game saves and after shop purchases. Profiles keep
-their original hero slot. Load Saved Team restores the roster and its stage
-clear history from the current saved game; Continue Game restores the exact
-saved game. Import accepts the existing JSON game saves.
-Walking out either side or tapping either door opens the mini map. Floors
-1–3 are always selectable. Choosing a floor starts a new checkpoint with
-your current roster after confirming replacement of an existing game save.
-Level 4 unlocks after clearing all three stages in the same saved team
-campaign, in any order. Level 4 is fully playable in this release.
-Old saves retain gameplay data. Prior clears cannot be inferred reliably:
-a recorded victory is credited, otherwise the clear flags start empty.
-The pause menu can save and return to the locker room. The shop's Locker
-Room button restores the saved team, including its purchases and clear flags.
+EQUIPMENT
+Purple zig-zag mallet: collect it near the start and unlock the ZIG attack.
+Green energy grenade kit: collect it beyond the miniboss and unlock ENERGY.
+Both use cooldowns rather than consumable ammo. Equipment persists on player
+profiles, across saved games and when replaying earlier floors.
+The original hit and normal puck buttons still work.
+Pickup appearance changes the mallet/gear markers and adds Z/E HUD indicators.
+Each player unlocks equipment separately. Touch special buttons stay disabled
+until their own gear is collected.
 
-PAUSE & CO-OP DROP-OUT
-ESC or Pause on a keyboard, Select on a gamepad, or the on-screen PAUSE
-button opens the same menu in the locker room, all combat levels and both
-cinematic intermissions and shop. Arrows / D-pad move focus, Enter / A selects,
-B or Escape / Select resumes. The game simulation and cutscene clock stop.
-When a player leaves, their original slot and profile, score, coins, health
-and equipment are parked and saved locally. Other players can resume without
-them. Rejoin from the pause menu or use the normal M / Start join command
-during combat or in the locker room. Parked slots stay with the run across
-levels, transitions, shop and save files. Existing names remain unchanged.
-The last active player in a stage, cinematic or shop can save and return to
-the locker room. The locker room can be empty until someone joins. The
-cutscene restarts with the changed cast after a drop-out or rejoin. Full
-game options remain available in the combat pause menu.
-Default heroes: Barb, Pat, Niki and Jeorgia.
-Old game saves, which have no parked roster, load with an empty bench.
-Automated regressions: pause freezes combat and cinematics, all scenes have
-pause controls, P1/P2 leave, owned projectile cleanup, restart excludes
-departed players, park/rejoin stats, roster handoffs, four-to-one transition,
-shop purchases and last-player exit. Prior locker room/shop tests also pass.
-Physical controller and real browser/mobile testing is still needed.
+NEW CONTROLS
+P1 C zig / V energy; P2 comma zig / apostrophe energy;
+P3 N zig / B energy; P4 numpad 3 zig / numpad 5 energy.
+Controller L2 zig / R2 energy by default. Pause > Settings > Controller
+Mapping supports assigning these actions to other physical controls.
+Compact controllers may need custom bindings. Existing mappings preserved.
+Mobile buttons block native text selection, callout and context menus.
+Pointer capture supports simultaneous movement and attacks. Cancel/release
+clears pressed state. Six action buttons fit a three-column layout.
 
-RETROPIE PORT
-Extract the ZIP into a temporary folder on the Pi. From that folder run
-  bash RetroPie/install.sh
-Restart EmulationStation, then launch 10K Air Hockey under Ports.
-The launcher backs up the previous launcher and copies the game into
-~/RetroPie/roms/ports/10KHours. Requires Python 3, Chromium, a running
-graphical desktop session and permission to read /dev/input/js*.
-If using console-only RetroPie, launch a desktop session first. No root
-or network connection required. Quit Chromium with Alt+F4.
-The port uses its own Chromium profile and loopback address so previous
-web saves need to be downloaded and imported. The backend listens only
-on 127.0.0.1:8765 and stops when the browser exits. If another service
-uses that port the launcher will exit.
-Controller: D pad or left stick, A confirm/jump, X strike, B puck, Y dodge,
-Select pause, Start join. Use the first pad before keyboard movement to
-take P1. For a keyboard P1, move first and then press Start on a second pad.
-Use A to continue after wins or skip cutscenes. Use B for replay in cutscenes.
-A USB keyboard is useful for troubleshooting. The bridge reads up to four
-Linux joystick devices, with browser Gamepad API fallback when none are found.
-It reads Linux mappings directly, independent of RetroArch. For a nonstandard
-pad, create ~/RetroPie/roms/ports/10KHours/RetroPie/mapping.json
-Example for js0 swapping physical buttons 0 and 1:
-  {"0":{"0":1,"1":0}}
-Keys are Linux button numbers, values are standard Gamepad indices
-(A=0 B=1 X=2 Y=3 Select=8 Start=9 Up=12 Down=13 Left=14 Right=15).
-Check /pads in the local browser while the launcher is running for diagnostics.
+ART
+photon-art.js renders original pixel sprites and the arena.
+photon-sprites.png and .json provide the transparent reference art sheet.
+Sammy and Chelsea are stylized fictional avatars, not photo-based likenesses.
+No actual beer company logos or labels are included. Replace only after approval.
 
-QA
-Automated JavaScript tests exercised both room exits, keyboard and simulated
-controller input, four-player joining, name changes, character profile save
-and reload, level selection, all built level and transition handoffs, local saves,
-stage completion flags, Level 4 qualification, shop purchases, and legacy
-save migration. Level 4 tests cover shop-to-Idaho handoff, unlocked replay,
-left scrolling, enemy waves, boss throw, two bounces, explosion collision,
-jump avoidance, pause freezes grenade timers and mid-air save restoration. Level 3 boss victory and automatic shop handoff regression
-tests also passed. Physical controllers, real browser/mobile layout and
-RetroPie hardware remain to be tested before deployment.
+VALIDATION
+Automated JavaScript and Canvas simulation tested level progression, miniboss
+gate, gear collection and triggers, timed lightning freeze, pause and save/
+restore, double boss projectiles, final victory and map unlocking. Existing
+levels and intermissions regression-tested; physical phone and controller
+testing still needed. No real mobile or hardware tests were performed.
