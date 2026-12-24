@@ -8,12 +8,12 @@ window.Coop=(()=>{
  {name:'Jeorgia',skin:'#d59b72',hair:'#ef5eac',outfit:'#e15b72',trim:'#ffdb75',color:'#ff9e73',atlas:1,filter:'hue-rotate(75deg)'}
  ];
  const maps=[
- ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','Space','KeyE','KeyC','KeyV'],
- ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Slash','Period','ShiftRight','Enter','Comma','Quote'],
- ['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO','KeyP','KeyH','KeyN','KeyB'],
- ['Numpad4','Numpad6','Numpad8','Numpad2','Numpad7','Numpad9','Numpad0','Numpad1','Numpad3','Numpad5']
+ ['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','Space','KeyE','KeyC','KeyV','KeyQ'],
+ ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Slash','Period','ShiftRight','Enter','Comma','Quote','Semicolon'],
+ ['KeyJ','KeyL','KeyI','KeyK','KeyU','KeyO','KeyP','KeyH','KeyN','KeyB','KeyY'],
+ ['Numpad4','Numpad6','Numpad8','Numpad2','Numpad7','Numpad9','Numpad0','Numpad1','Numpad3','Numpad5','NumpadDecimal']
  ];
- const actions=['left','right','up','down','strike','puck','jump','dodge','zig','energy'];
+ const actions=['left','right','up','down','strike','puck','jump','dodge','zig','energy','block'];
  const num=(v,d,min,max)=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?d:Math.max(min,Math.min(max,Math.trunc(Number(v))));
  const cleanName=(v,id)=>typeof v==='string'&&v.trim()?Array.from(v.trim().replace(/[\x00-\x1f\x7f]/g,'')).slice(0,12).join('')||heroes[id-1].name:heroes[id-1].name;
  const cleanClears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3,4,5].includes(n)))].sort():[];
@@ -37,7 +37,7 @@ window.Coop=(()=>{
   const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared),bench:cleanBench(bench,players)};
   write(data);location.href=url(target,data)
  }
- function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.4.0'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
+ function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.4.1'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
   for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade);q.set('z'+p.id,p.zig?'1':'0');q.set('en'+p.id,p.energy?'1':'0')}
   return target+'?'+q.toString();
  }
@@ -73,13 +73,13 @@ window.Coop=(()=>{
   }
   function held(p,a){
    if(p.id===1&&p.pad==null&&!window.keyboardPilot){
-    const first=[...pads.values()].find(g=>!getPlayers().some(q=>q.pad===g.index)&&(g.buttons.slice(0,8).some(b=>b.pressed)||g.buttons.slice(12,16).some(b=>b.pressed)||g.axes.slice(0,2).some(v=>Math.abs(v)>.4)));
+    const first=[...pads.values()].find(g=>!getPlayers().some(q=>q.pad===g.index)&&(g.buttons.slice(0,8).some(b=>b.pressed)||g.buttons[11]?.pressed||g.buttons.slice(12,16).some(b=>b.pressed)||g.axes.slice(0,2).some(v=>Math.abs(v)>.4)));
     if(first){p.pad=first.index;p.padId=first.id;refresh()}
    }
    if(keyboard.has(maps[p.id-1][a])||[...touch.values()].some(x=>x.id===p.id&&x.action===a))return true;
    const gp=pads.get(p.pad);if(!gp||(p.padId&&gp.id!==p.padId))return false;
    const b=i=>!!gp.buttons[i]?.pressed, x=gp.axes[0]||0,y=gp.axes[1]||0;
-   return [x<-.35||b(14),x>.35||b(15),y<-.35||b(12),y>.35||b(13),b(2),b(1),b(0),b(3)||b(5),b(6),b(7)][a];
+   return [x<-.35||b(14),x>.35||b(15),y<-.35||b(12),y>.35||b(13),b(2),b(1),b(0),b(3)||b(5),b(6),b(7),b(11)][a];
   }
   function clear(){keyboard.clear();for(const gp of Arcade.pads())startHeld.set(gp.index,!!gp.buttons[9]?.pressed);for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
   addEventListener('keydown',e=>{if(window.coopInputPaused||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();if(maps[0].includes(e.code))window.keyboardPilot=true;keyboard.add(e.code)}});
@@ -89,7 +89,7 @@ window.Coop=(()=>{
    }}
   if(mobile){
    for(const event of ['selectstart','contextmenu','dragstart'])mobile.addEventListener(event,e=>e.preventDefault());
-   mobile.innerHTML='<div class="touchOptions"><span>TOUCH CONTROLS</span>'+heroes.map((h,i)=>'<button data-select="'+(i+1)+'">P'+(i+1)+' '+h.name+'</button>').join('')+'<button data-select="0">ALL</button><button id="touchJoin">JOIN +</button></div>'+heroes.map((h,i)=>{const id=i+1,button=(a,label,cls='')=>'<button class="'+cls+'" data-player="'+id+'" data-action="'+a+'">'+label+'</button>';return '<div class="touchPanel" data-panel="'+id+'"><div class="touchTitle">P'+id+' '+h.name+'</div><div class="pad"><span></span>'+button(2,'▲')+'<span></span>'+button(0,'◀')+'<span></span>'+button(1,'▶')+'<span></span>'+button(3,'▼')+'<span></span></div><div class="actions">'+button(4,'HIT','attack')+button(6,'JUMP','jump')+button(5,'PUCK','puck')+button(7,'DODGE','dodge')+button(8,'ZIG','special zig')+button(9,'ENERGY','special energy')+'</div></div>'}).join('');
+   mobile.innerHTML='<div class="touchOptions"><span>TOUCH CONTROLS</span>'+heroes.map((h,i)=>'<button data-select="'+(i+1)+'">P'+(i+1)+' '+h.name+'</button>').join('')+'<button data-select="0">ALL</button><button id="touchJoin">JOIN +</button></div>'+heroes.map((h,i)=>{const id=i+1,button=(a,label,cls='')=>'<button class="'+cls+'" data-player="'+id+'" data-action="'+a+'">'+label+'</button>';return '<div class="touchPanel" data-panel="'+id+'"><div class="touchTitle">P'+id+' '+h.name+'</div><div class="pad"><span></span>'+button(2,'▲')+'<span></span>'+button(0,'◀')+'<span></span>'+button(1,'▶')+'<span></span>'+button(3,'▼')+'<span></span></div><div class="actions">'+button(4,'HIT','attack')+button(6,'JUMP','jump')+button(5,'PUCK','puck')+button(7,'DODGE','dodge')+button(10,'BLOCK','block')+button(8,'ZIG','special zig')+button(9,'ENERGY','special energy')+'</div></div>'}).join('');
    mobile.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{clear();all=b.dataset.select==='0';if(!all)selected=Number(b.dataset.select);refresh()});
    mobile.querySelector('#touchJoin').onclick=()=>{const p=add();if(p){selected=p.id;all=false;refresh()}};
    mobile.querySelectorAll('[data-action]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled||(e.pointerType==='mouse'&&e.button!==0))return;try{b.setPointerCapture(e.pointerId)}catch{}touch.set(e.pointerId,{id:Number(b.dataset.player),action:Number(b.dataset.action),button:b});b.classList.add('pressed')});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{const old=touch.get(e.pointerId);touch.delete(e.pointerId);if(old&&![...touch.values()].some(x=>x.button===old.button))old.button.classList.remove('pressed')});b.addEventListener('contextmenu',e=>e.preventDefault())});

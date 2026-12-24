@@ -1,10 +1,49 @@
+10K HOURS | Demo 1.4.1: Airborne Pucks & Block / Parry
+
+INSTALL
+Upload this ZIP's contents into the existing GitHub repository root,
+replacing matching files. Preserve LICENSE, README, Archive and other
+unrelated repository files. Upload combat.js with all updated HTML and
+shared scripts. URL cache version 1.4.1 applies across the game.
+
+COMBAT CHANGES
+Grounded shots now glide at the player's feet. Jump shots originate at
+the airborne mallet, flutter under gravity, land with a small impact
+effect, then slide onward in the same lane. Zig-zag mallets can also
+launch in the air. Airborne pucks do not damage targets until near the floor.
+
+BLOCK / PARRY
+Hold BLOCK while grounded to reduce incoming damage by 80% (rounded
+up to at least 1 HP). Guarding slows movement and prevents attacks.
+Jump or dodge cancels guard. Tap BLOCK shortly before impact for a
+perfect parry: the first hit within 10 simulation ticks deals no damage,
+interrupts melee enemies, or reflects enemy projectiles. A short
+recovery prevents repeatedly tapping for invulnerability.
+Block also reduces Idaho blast damage. A perfect parry cancels Photon
+Blitz lightning; ordinary guarding reduces damage but does not stop ice.
+Blue shield = guard; gold shield = parry window or successful parry.
+
+CONTROLS
+P1 Q, P2 semicolon, P3 Y, P4 numpad decimal.
+Default controller: R3 (right stick click); remap BLOCK / PARRY in
+Pause > Settings > Controller Mapping for compact controllers.
+Mobile: dedicated BLOCK button with no text selection or long-press callout.
+
+TESTING
+All five levels passed targeted simulation of jump launch, airborne
+save/restore, floor glide, normal shots, guard chip damage, reflection,
+melee interruption, and existing progression. Photon lightning parry
+and simulated compact controller remapping passed. Real phones and
+physical controllers still need playtesting. Not deployed to GitHub.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.4.0: PHOTON BLITZ
 
 INSTALL
 Upload the contents of this ZIP to the root of your existing GitHub Pages
 repository, preserving filenames and the RetroPie folder. Overwrite matching
 files. Do not delete your existing README, LICENSE or Archive. Cache version
-1.4.0 is used throughout. Hard refresh if a cached HTML page remains.
+1.4.1 is used throughout. Hard refresh if a cached HTML page remains.
 For local testing, run python3 -m http.server 8080 in the extracted directory.
 For RetroPie, use the existing RetroPie installer to refresh the port files.
 

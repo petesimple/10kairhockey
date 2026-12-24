@@ -3,9 +3,9 @@ window.Arcade=(()=>{
  let remote=[],online=false,last=0,capturing=false,captureToken=0;
  const local=location.hostname==='127.0.0.1'&&location.port==='8765',KEY='10k.controllerProfiles.v1';
  let profiles={};try{profiles=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
- const actions=['left','right','up','down','strike','puck','jump','dodge','start','select','zig','energy'];
- const slots={left:14,right:15,up:12,down:13,strike:2,puck:1,jump:0,dodge:3,start:9,select:8,zig:6,energy:7};
- const defaults={left:[14],right:[15],up:[12],down:[13],strike:[2,4],puck:[1],jump:[0],dodge:[3,5],start:[9],select:[8],zig:[6],energy:[7]};
+ const actions=['left','right','up','down','strike','puck','jump','dodge','start','select','zig','energy','block'];
+ const slots={left:14,right:15,up:12,down:13,strike:2,puck:1,jump:0,dodge:3,start:9,select:8,zig:6,energy:7,block:11};
+ const defaults={left:[14],right:[15],up:[12],down:[13],strike:[2,4],puck:[1],jump:[0],dodge:[3,5],start:[9],select:[8],zig:[6],energy:[7],block:[11]};
  const directions={left:[0,-1],right:[0,1],up:[1,-1],down:[1,1]};
  async function poll(){
   try{const r=await fetch('/pads',{cache:'no-store',signal:AbortSignal.timeout(800)});if(!r.ok)throw Error();remote=await r.json();online=true;last=performance.now()}catch{online=false;remote=[]}

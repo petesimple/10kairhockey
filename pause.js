@@ -19,7 +19,7 @@ window.GamePause=(()=>{
   function invoke(id,closeFirst=false){const b=el(id);if(!b||b.disabled)return;if(closeFirst)close();b.click()}
   function nav(next){screen=next;message='';restartConfirm=false;render()}
   function option(label,id,closeFirst=false){if(exists(id)){const b=choice(label,()=>invoke(id,closeFirst));b.disabled=!!el(id)?.disabled;card.append(b)}}
-  const actionNames={left:'MOVE LEFT',right:'MOVE RIGHT',up:'MOVE UP',down:'MOVE DOWN',strike:'HIT / MALLET',puck:'SHOOT PUCK',jump:'JUMP / MENU CONFIRM',dodge:'DODGE',zig:'ZIG ZAG PUCK',energy:'ENERGY GRENADE',start:'START / JOIN',select:'SELECT / PAUSE'};
+  const actionNames={left:'MOVE LEFT',right:'MOVE RIGHT',up:'MOVE UP',down:'MOVE DOWN',strike:'HIT / MALLET',puck:'SHOOT PUCK',jump:'JUMP / MENU CONFIRM',dodge:'DODGE',zig:'ZIG ZAG PUCK',energy:'ENERGY GRENADE',block:'BLOCK / PARRY',start:'START / JOIN',select:'SELECT / PAUSE'};
   function renderSettings(){
    title('⚙ SETTINGS');
    card.append(choice('CONTROLLER MAPPING',()=>nav('controller'),true));
@@ -61,8 +61,8 @@ window.GamePause=(()=>{
   }
   function renderHelp(){
    title('CONTROLS');
-   card.append(text('Gamepad: D-pad / left stick move • X or L1 hit • B puck • A jump / confirm • Y or R1 dodge • L2 zig • R2 energy • START join • SELECT pause. Remap to suit your controller.'));
-   card.append(text('P1: WASD · F hit · G puck · SPACE jump · E dodge · C zig · V energy'),text('P2: arrows · / hit · . puck · Right Shift jump · Enter dodge · , zig · ’ energy'),text('P3: IJKL · U hit · O puck · P jump · H dodge · N zig · B energy'),text('P4: Numpad 4/6/8/2 · 7 hit · 9 puck · 0 jump · 1 dodge · 3 zig · 5 energy'),text('M joins a player. ESC or Pause opens the menu. Touch controls appear automatically on touch screens.'));
+   card.append(text('Gamepad: D-pad / left stick move • X or L1 hit • B puck • A jump / confirm • Y or R1 dodge • L2 zig • R2 energy • R3 block • START join • SELECT pause. Remap to suit your controller.'));
+   card.append(text('P1: WASD · F hit · G puck · SPACE jump · E dodge · C zig · V energy · Q block'),text('P2: arrows · / hit · . puck · Right Shift jump · Enter dodge · , zig · ’ energy · ; block'),text('P3: IJKL · U hit · O puck · P jump · H dodge · N zig · B energy · Y block'),text('P4: Numpad 4/6/8/2 · 7 hit · 9 puck · 0 jump · 1 dodge · 3 zig · 5 energy · decimal block'),text('M joins a player. ESC or Pause opens the menu. Touch controls appear automatically on touch screens. Hold BLOCK for 80% protection; tap just before impact for a perfect parry.'));
    card.append(choice('BACK TO SETTINGS',()=>nav('settings'),true))
   }
   function render(){

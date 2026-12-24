@@ -12,7 +12,7 @@ main h1,main>p:not(#status):not(#msg),#hint,#stats{display:none!important}
 canvas{display:block;width:100%;height:auto;max-height:calc(100dvh - 100px);object-fit:contain;border:0}
 #dialogue,#status{margin:5px 0;text-align:center}#skip{display:block;margin:5px auto}
 @media(max-width:800px),(pointer:coarse){body{overflow:auto}main{width:100%;padding:4px!important}}
-</style></head><body><main><h1>🧗 10K HOURS: THE ROCK GYM</h1><p>Level 2 → Level 3 | The world's least OSHA-approved mallet technique</p><div id="stats"></div><canvas id="scene" width="960" height="540" aria-label="Animated rock gym climb with the air hockey team"></canvas><div id="progress"><div id="bar"></div></div><div id="dialogue">ON BELAY!</div><button id="openMenu">Ⅱ PAUSE</button><button id="skip">Skip to Chicago →</button><button id="replay">Replay climb ↻</button><div id="hint">The climb automatically continues to Level 3. Your points, health, upgrades and hours come along.</div></main><script src="arcade.js?v=1.4.0"></script><script src="coop.js?v=1.4.0"></script><script src="save.js?v=1.4.0"></script><script src="pause.js?v=1.4.0"></script><script>
+</style></head><body><main><h1>🧗 10K HOURS: THE ROCK GYM</h1><p>Level 2 → Level 3 | The world's least OSHA-approved mallet technique</p><div id="stats"></div><canvas id="scene" width="960" height="540" aria-label="Animated rock gym climb with the air hockey team"></canvas><div id="progress"><div id="bar"></div></div><div id="dialogue">ON BELAY!</div><button id="openMenu">Ⅱ PAUSE</button><button id="skip">Skip to Chicago →</button><button id="replay">Replay climb ↻</button><div id="hint">The climb automatically continues to Level 3. Your points, health, upgrades and hours come along.</div></main><script src="arcade.js?v=1.4.1"></script><script src="coop.js?v=1.4.1"></script><script src="save.js?v=1.4.1"></script><script src="pause.js?v=1.4.1"></script><script>
 const NEXT='LVL3.html',incoming=Coop.read(3);
 Coop.write(incoming);
 const party=incoming.players,name=p=>p.name;let lead=party[0],partner=party[1];
@@ -117,6 +117,6 @@ function changeParty(id,joining){
  // Re-stage the scene for the changed cast; it remains paused until Resume.
  elapsed=0;prevFrame=null;document.getElementById('bar').style.width='0%';
 }
-const pause=GamePause.mount({getPlayers:()=>incoming.players,getBench:()=>incoming.bench,leave:id=>changeParty(id,false),rejoin:id=>changeParty(id,true),save:saveParty,exit:()=>{saveParty();location.href='index.html?team=1&v=1.4.0'},onResume:()=>{prevFrame=null}});
+const pause=GamePause.mount({getPlayers:()=>incoming.players,getBench:()=>incoming.bench,leave:id=>changeParty(id,false),rejoin:id=>changeParty(id,true),save:saveParty,exit:()=>{saveParty();location.href='index.html?team=1&v=1.4.1'},onResume:()=>{prevFrame=null}});
 Arcade.edge(k=>{if(pause.blocked())return;if(k==='ok'||k==='start')document.getElementById('skip').click();if(k==='back')document.getElementById('replay').click()});
 </script></body></html>
