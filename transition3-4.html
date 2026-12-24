@@ -1,4 +1,15 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>10K HOURS | The Halfway House</title>
+<meta name="theme-color" content="#110b24">
+<meta name="application-name" content="10K HOURS">
+<meta name="apple-mobile-web-app-title" content="10K HOURS">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<script defer src="pwa.js?v=1.4.2"></script>
+
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0e091b;color:#fff1cd;font: bold 16px monospace;min-height:100dvh;display:grid;place-items:center}main{width:min(100%,1100px);padding:10px}canvas{width:100%;display:block;image-rendering:pixelated;border:3px solid #ab609f}nav,section{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button{font:inherit;border:2px solid #845785;background:#241732;color:white;padding:12px;cursor:pointer;flex:auto}button:hover,button:focus-visible,[aria-pressed=true]{border-color:#ffdc71;color:#ffdc71;background:#48264d;outline:0}button:focus-visible{box-shadow:inset 0 0 0 2px #fff}small{display:block;color:#b7f1ef;margin-top:5px}#msg{min-height:2.5em;color:#ffe091;margin:8px 0}#finish{color:#ffda83}#help{font:13px monospace;color:#c4aecf} [hidden]{display:none!important}@media(max-width:650px){button{font-size:13px;padding:9px}main{padding:4px}#msg{font-size:14px}}
 button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}</style><style id="consoleStyle">
@@ -10,7 +21,7 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-web
 #replay,#backup,#home{display:none!important}main{width:min(100vw,1100px);max-height:100dvh;overflow:auto;padding:8px!important}canvas{max-height:52dvh;object-fit:contain}#party,#goods{gap:6px}#help{font-size:11px}#msg{margin:4px 0}</style>
 <main><canvas id="shop" width="960" height="420" aria-label="A striped storefront on the stairs to Idaho. Brass posts and a velvet rope guard the entrance to Idaho."></canvas>
 <nav id="party"></nav><section id="goods"></section><p role="status" id="msg"></p><nav><button id="openMenu">Ⅱ PAUSE</button><button id="finish">HEAD UPSTAIRS ▶</button><button id="backup">DOWNLOAD SAVE</button><button id="home">LOCKER ROOM</button></nav><div id="help">Choose a player, then an item. Arrows or D pad to move • Enter or A to select • Purchases save automatically.</div></main>
-<script src="arcade.js?v=1.4.1"></script><script src="coop.js?v=1.4.1"></script><script src="save.js?v=1.4.1"></script><script src="pause.js?v=1.4.1"></script>
+<script src="arcade.js?v=1.4.2"></script><script src="coop.js?v=1.4.2"></script><script src="save.js?v=1.4.2"></script><script src="pause.js?v=1.4.2"></script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id),g=$('shop').getContext('2d'),atlas=new Image();atlas.src='party.png';g.imageSmoothingEnabled=false;
@@ -75,11 +86,11 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-web
   }));
   $('goods').hidden=departing;$('finish').textContent=departing?'ENTERING IDAHO…':GameSave.qualified(data.checkpoint.cleared)?'HEAD UPSTAIRS ▶':'LEVEL 4 LOCKED';$('finish').disabled=departing||!GameSave.qualified(data.checkpoint.cleared);
  }
- $('home').onclick=()=>location.href='index.html?team=1&v=1.4.1';$('backup').onclick=()=>GameSave.download(data);
+ $('home').onclick=()=>location.href='index.html?team=1&v=1.4.2';$('backup').onclick=()=>GameSave.download(data);
  function enterIdaho(){
   try{
    const next=GameSave.make(4,{players:party.map(p=>({...p,hp:Math.max(1,p.hp)})),bench:data.checkpoint.bench,cleared:data.checkpoint.cleared,hours:data.checkpoint.hours+Math.floor((data.scene.t||0)/20)});
-   GameSave.store(next);let url='LVL4.html?resume=1&v=1.4.1';try{url=GameSave.launch(next)}catch{}location.href=url;
+   GameSave.store(next);let url='LVL4.html?resume=1&v=1.4.2';try{url=GameSave.launch(next)}catch{}location.href=url;
   }catch(e){departing=false;exitAt=null;render();$('finish').disabled=false;say('Unable to enter Idaho: '+e.message);requestAnimationFrame(draw)}
  }
  $('finish').onclick=()=>{if(!valid||departing||!GameSave.qualified(data.checkpoint.cleared))return;departing=true;exitAt=animTime;render();say('Up the stairs to Idaho! Your coins, upgrades and hours travel with you.')};
@@ -95,7 +106,7 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-web
   try{saveParty()}catch(e){party.splice(0,party.length,...oldParty);data.checkpoint.bench=oldBench;data.checkpoint.players=oldCP;data.scene.pucks=oldPucks;active=oldActive;throw e}
   render();say(p.name+(joining?' rejoined.':' saved and left.'));
  }
- const pause=GamePause.mount({getPlayers:()=>party,getBench:()=>data?.checkpoint.bench||[],leave:id=>changeParty(id,false),rejoin:id=>changeParty(id,true),save:valid?saveParty:null,exit:()=>{saveParty();location.href='index.html?team=1&v=1.4.1'},onResume:()=>{prevFrame=null}});
+ const pause=GamePause.mount({getPlayers:()=>party,getBench:()=>data?.checkpoint.bench||[],leave:id=>changeParty(id,false),rejoin:id=>changeParty(id,true),save:valid?saveParty:null,exit:()=>{saveParty();location.href='index.html?team=1&v=1.4.2'},onResume:()=>{prevFrame=null}});
  addEventListener('keydown',e=>{if(!pause.blocked()&&e.key?.startsWith('Arrow')){e.preventDefault();move(e.key.slice(5).toLowerCase())}});Arcade.edge(move);
  if(valid){data.shop.finished=false;exitAt=null;say('Spend your coins here. Each item is available once per player.');}
  render();requestAnimationFrame(draw);document.querySelector('button:not([hidden])')?.focus()

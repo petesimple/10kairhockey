@@ -1,3 +1,30 @@
+10K HOURS | Demo 1.4.2: Installable PWA
+INSTALL
+Upload all files to the existing GitHub Pages root, including sw.js,
+pwa.js, manifest.webmanifest, apple-touch-icon.png and the icons folder.
+The complete build includes all five existing levels and combat updates.
+Keep the existing README, LICENSE, Archive and unrelated files.
+
+PHONE INSTALLATION
+iPhone/iPad: open the HTTPS game URL in Safari, tap Share, then Add to Home
+Screen. If offered, enable Open as Web App. Android: open in Chrome, choose
+Install app or Add to Home screen in its menu. Existing shortcuts might
+hold old icons; after exporting a save backup, remove and re-add them.
+The application uses the existing 10K HOURS pixel logo on a dark background
+and includes standard, maskable, Apple home screen and browser-tab icons.
+
+OFFLINE AND UPDATES
+The service worker downloads a complete release after the first online visit.
+Once installed and activated, all five floors, the locker room, menus and
+transitions are available offline. No external audio or new music added.
+New releases use versioned caches and activate after existing game windows
+close. Online navigation requests fresh HTML to avoid outdated game pages.
+Only this game's own caches are managed; save data and controller mappings
+are not modified. Safari and a separately installed web app may use separate
+storage, so export a JSON save before switching and import if necessary.
+RetroPie uses its existing local server without the PWA service worker.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.4.1: Airborne Pucks & Block / Parry
 
 INSTALL

@@ -116,7 +116,7 @@
   try{
    const data=GameSave.make(level,{players,bench,cleared,hours});
    GameSave.store(data);
-   let url=GameSave.files[level]+'?resume=1&v=1.4.1';try{url=GameSave.launch(data)}catch{}
+   let url=GameSave.files[level]+'?resume=1&v=1.4.2';try{url=GameSave.launch(data)}catch{}
    location.href=url;
   }catch(e){leaving=false;announce('Unable to save team: '+e.message)}
  }

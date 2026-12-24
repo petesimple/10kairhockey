@@ -61,7 +61,7 @@
  function launch(data){
   const v=validate(data);sessionStorage.setItem(PENDING,JSON.stringify(v));
   for(const k of ['tenkhours_run_v1','tenkhours_run_v2'])try{sessionStorage.removeItem(k)}catch{}
-  return (v.shop?'transition3-4.html':files[v.level])+'?resume=1&v=1.4.1';
+  return (v.shop?'transition3-4.html':files[v.level])+'?resume=1&v=1.4.2';
  }
  function take(level){const q=new URLSearchParams(location.search);if(!q.has('resume'))return null;let v=null;try{const p=sessionStorage.getItem(PENDING);v=p?validate(JSON.parse(p)):null;sessionStorage.removeItem(PENDING)}catch{}if(!v)v=local();return v?.level===level?v:null}
  async function importFile(file){check(file&&file.size<=500000,'Choose a 10K HOURS JSON save file (under 500 KB).');let data;try{data=JSON.parse(await file.text())}catch{throw Error('This is not a readable JSON save file.')}return validate(data)}
@@ -72,10 +72,10 @@
   const overlay=document.createElement('div');overlay.id='startOverlay';overlay.hidden=true;overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#110b24;display:none';
   const frame=document.createElement('iframe');frame.title='10K HOURS main menu';frame.allow='gamepad';frame.style.cssText='border:0;display:block;width:100%;height:100%';overlay.append(frame);document.body.append(overlay);
   let advanced=false;
-  function openAdvanced(){advanced=true;pause.suspend();overlay.hidden=false;overlay.style.display='block';frame.src='Start.html?overlay=1&active=1&v=1.4.1';frame.focus()}
+  function openAdvanced(){advanced=true;pause.suspend();overlay.hidden=false;overlay.style.display='block';frame.src='Start.html?overlay=1&active=1&v=1.4.2';frame.focus()}
   function closeAdvanced(){advanced=false;overlay.hidden=true;overlay.style.display='none';frame.src='about:blank';pause.restore();pause.close()}
   function performSave(){try{save();if(status)status.textContent='GAME SAVED LOCALLY';return 'GAME SAVED LOCALLY'}catch(e){const msg='Save failed: '+(e.message||'Browser storage unavailable.');if(status)status.textContent=msg;return msg}}
-  function returnLocker(map=false){save();location.href='index.html?team=1&v=1.4.1'+(map?'&map=1':'')}
+  function returnLocker(map=false){save();location.href='index.html?team=1&v=1.4.2'+(map?'&map=1':'')}
   const pause=GamePause.mount({getPlayers,getBench,leave,rejoin,save,exit:returnLocker,more:openAdvanced,onPause,onResume});
   if(saveButton)saveButton.onclick=performSave;
   addEventListener('message',e=>{
@@ -84,7 +84,7 @@
    if(action==='resume')closeAdvanced();
    if(action==='save')frame.contentWindow.postMessage({type:'10k-save-result',message:performSave()},location.origin==='null'?'*':location.origin);
    if(action==='locker'){try{returnLocker(e.data.map)}catch(e){frame.contentWindow.postMessage({type:'10k-save-result',message:'Save failed: '+e.message},location.origin==='null'?'*':location.origin)}}
-   if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|LVL4|LVL5|transition3-4)\.html\?resume=1(?:&v=1\.4\.1)?|index\.html(?:\?map=1)?)$/.test(e.data.url))location.href=e.data.url;
+   if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|LVL4|LVL5|transition3-4)\.html\?resume=1(?:&v=1\.4\.2)?|index\.html(?:\?map=1)?)$/.test(e.data.url))location.href=e.data.url;
   });
   if(initial)pause.open();return pause;
  }

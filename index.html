@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>10K HOURS | Locker Room</title>
+<meta name="theme-color" content="#110b24">
+<meta name="application-name" content="10K HOURS">
+<meta name="apple-mobile-web-app-title" content="10K HOURS">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<script defer src="pwa.js?v=1.4.2"></script>
+
 <script>
 // Preserve old bookmarks and exported Level 1 launch URLs.
 (()=>{const q=new URLSearchParams(location.search);if(q.has('resume')||q.has('play')||q.has('roster')||q.has('p1'))location.replace('LVL1.html'+location.search)})();
@@ -43,5 +54,5 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;box-
 <p id="status" role="status"></p><input id="saveFile" type="file" accept=".json,application/json" hidden>
 </main>
 <div class="overlay" id="overlay" hidden><section class="panel" id="panel" role="dialog" aria-modal="true"></section></div>
-<script src="arcade.js?v=1.4.1"></script><script src="coop.js?v=1.4.1"></script><script src="save.js?v=1.4.1"></script><script src="pause.js?v=1.4.1"></script><script src="locker.js?v=1.4.1"></script>
+<script src="arcade.js?v=1.4.2"></script><script src="coop.js?v=1.4.2"></script><script src="save.js?v=1.4.2"></script><script src="pause.js?v=1.4.2"></script><script src="locker.js?v=1.4.2"></script>
 </body></html>
