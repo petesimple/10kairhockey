@@ -43,6 +43,7 @@ window.Combat=(()=>{
  }
  function drawPuck(g,q,camera){
   const x=q.x-camera,y=q.y,z=q.z||0;
+  if(q.kind==='mini'){g.fillStyle='#11162e';g.fillRect(x-5,y-3,10,6);g.fillStyle='#e1aaff';g.fillRect(x-4,y-4,8,4);return}
   if(z>0){
    g.fillStyle='#07122988';g.fillRect(Math.round(x-10),Math.round(q.floorY-2),20,4);
    g.save();g.translate(Math.round(x),Math.round(y));g.rotate(Math.sin((q.age||0)*.7)*.45);

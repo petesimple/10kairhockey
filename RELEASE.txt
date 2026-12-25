@@ -1,120 +1,90 @@
-10K HOURS | Demo 1.4.2: Installable PWA
-INSTALL
-Upload all files to the existing GitHub Pages root, including sw.js,
-pwa.js, manifest.webmanifest, apple-touch-icon.png and the icons folder.
-The complete build includes all five existing levels and combat updates.
-Keep the existing README, LICENSE, Archive and unrelated files.
+10K HOURS | Demo 1.5.1: Channel 10K News
 
-PHONE INSTALLATION
-iPhone/iPad: open the HTTPS game URL in Safari, tap Share, then Add to Home
-Screen. If offered, enable Open as Web App. Android: open in Chrome, choose
-Install app or Add to Home screen in its menu. Existing shortcuts might
-hold old icons; after exporting a save backup, remove and re-add them.
-The application uses the existing 10K HOURS pixel logo on a dark background
-and includes standard, maskable, Apple home screen and browser-tab icons.
+NEW: LEVEL 5 TO LEVEL 6 INTERMISSION
+Complete Photon Blitz and activate Watch the State Event News.
+Creamy Hightop presents a 55-second pixel-art news broadcast with actual
+party scores, coins, individual health, equipped mallet levels and mastery
+hours. Survival is the percentage of the current active party still
+standing at the end of Level 5, not a predicted win rate or historical
+death statistic. The heroes give interviews, toss mallets and launch
+with jetpacks. Equipment is not destroyed or consumed by the cinematic.
+Optional browser speech synthesis is off by default; captions are always
+visible. The spoken voice and availability vary by device. Pause, replay,
+skip and automatic progression are supported.
 
-OFFLINE AND UPDATES
-The service worker downloads a complete release after the first online visit.
-Once installed and activated, all five floors, the locker room, menus and
-transitions are available offline. No external audio or new music added.
-New releases use versioned caches and activate after existing game windows
-close. Online navigation requests fresh HTML to avoid outdated game pages.
-Only this game's own caches are managed; save data and controller mappings
-are not modified. Safari and a separately installed web app may use separate
-storage, so export a JSON save before switching and import if necessary.
-RetroPie uses its existing local server without the PWA service worker.
-
-PREVIOUS RELEASE NOTES
-10K HOURS | Demo 1.4.1: Airborne Pucks & Block / Parry
+A news checkpoint stores the complete party, equipment, coins, health,
+cleared floors and mastery hours. Loading that checkpoint replays the
+broadcast from the beginning. On completion or skip it routes to Level 6
+with the same checkpoint. Direct Level 6 map selection remains available
+after qualification. The existing new-floor minimum-health behavior
+still applies. No music added.
 
 INSTALL
-Upload this ZIP's contents into the existing GitHub repository root,
-replacing matching files. Preserve LICENSE, README, Archive and other
-unrelated repository files. Upload combat.js with all updated HTML and
-shared scripts. URL cache version 1.4.1 applies across the game.
-
-COMBAT CHANGES
-Grounded shots now glide at the player's feet. Jump shots originate at
-the airborne mallet, flutter under gravity, land with a small impact
-effect, then slide onward in the same lane. Zig-zag mallets can also
-launch in the air. Airborne pucks do not damage targets until near the floor.
-
-BLOCK / PARRY
-Hold BLOCK while grounded to reduce incoming damage by 80% (rounded
-up to at least 1 HP). Guarding slows movement and prevents attacks.
-Jump or dodge cancels guard. Tap BLOCK shortly before impact for a
-perfect parry: the first hit within 10 simulation ticks deals no damage,
-interrupts melee enemies, or reflects enemy projectiles. A short
-recovery prevents repeatedly tapping for invulnerability.
-Block also reduces Idaho blast damage. A perfect parry cancels Photon
-Blitz lightning; ordinary guarding reduces damage but does not stop ice.
-Blue shield = guard; gold shield = parry window or successful parry.
-
-CONTROLS
-P1 Q, P2 semicolon, P3 Y, P4 numpad decimal.
-Default controller: R3 (right stick click); remap BLOCK / PARRY in
-Pause > Settings > Controller Mapping for compact controllers.
-Mobile: dedicated BLOCK button with no text selection or long-press callout.
-
-TESTING
-All five levels passed targeted simulation of jump launch, airborne
-save/restore, floor glide, normal shots, guard chip damage, reflection,
-melee interruption, and existing progression. Photon lightning parry
-and simulated compact controller remapping passed. Real phones and
-physical controllers still need playtesting. Not deployed to GitHub.
-
-PREVIOUS RELEASE NOTES
-10K HOURS | Demo 1.4.0: PHOTON BLITZ
-
-INSTALL
-Upload the contents of this ZIP to the root of your existing GitHub Pages
-repository, preserving filenames and the RetroPie folder. Overwrite matching
-files. Do not delete your existing README, LICENSE or Archive. Cache version
-1.4.1 is used throughout. Hard refresh if a cached HTML page remains.
-For local testing, run python3 -m http.server 8080 in the extracted directory.
-For RetroPie, use the existing RetroPie installer to refresh the port files.
-
-LEVEL 5
-Clear levels 1 through 4 to open Photon Blitz on the locker room map.
-After Idaho's victory, Enter Photon Blitz carries the team to Level 5.
-The new neon arena scrolls right. Photon crew members attack in waves.
-Blitz-O-Tron is the first miniboss: a walking scoreboard fires upward,
-then strikes the marked danger circle. Jump or move away from the warning.
-A hit freezes a hero for 5–10 seconds of gameplay. Pause stops the timer.
-Defeat the miniboss to open the gate and find the energy grenade equipment.
-Sammy and Chelsea form the final doubles boss. Sammy launches rainbow arrows;
-Chelsea throws fictional space beer cans. Both must be defeated.
-Floors 6 and 7 are not yet built; victory returns players to the locker room.
-
-EQUIPMENT
-Purple zig-zag mallet: collect it near the start and unlock the ZIG attack.
-Green energy grenade kit: collect it beyond the miniboss and unlock ENERGY.
-Both use cooldowns rather than consumable ammo. Equipment persists on player
-profiles, across saved games and when replaying earlier floors.
-The original hit and normal puck buttons still work.
-Pickup appearance changes the mallet/gear markers and adds Z/E HUD indicators.
-Each player unlocks equipment separately. Touch special buttons stay disabled
-until their own gear is collected.
-
-NEW CONTROLS
-P1 C zig / V energy; P2 comma zig / apostrophe energy;
-P3 N zig / B energy; P4 numpad 3 zig / numpad 5 energy.
-Controller L2 zig / R2 energy by default. Pause > Settings > Controller
-Mapping supports assigning these actions to other physical controls.
-Compact controllers may need custom bindings. Existing mappings preserved.
-Mobile buttons block native text selection, callout and context menus.
-Pointer capture supports simultaneous movement and attacks. Cancel/release
-clears pressed state. Six action buttons fit a three-column layout.
-
-ART
-photon-art.js renders original pixel sprites and the arena.
-photon-sprites.png and .json provide the transparent reference art sheet.
-Sammy and Chelsea are stylized fictional avatars, not photo-based likenesses.
-No actual beer company logos or labels are included. Replace only after approval.
+Upload the full ZIP contents to the GitHub Pages root. The new
+transition5-6.html must be included. Other files are versioned together
+at 1.5.1 to ensure PWA/offline cache compatibility. Close old game windows
+to activate the new service worker. Existing save keys have not changed.
 
 VALIDATION
-Automated JavaScript and Canvas simulation tested level progression, miniboss
-gate, gear collection and triggers, timed lightning freeze, pause and save/
-restore, double boss projectiles, final victory and map unlocking. Existing
-levels and intermissions regression-tested; physical phone and controller
-testing still needed. No real mobile or hardware tests were performed.
+The automated test harness checked Level 5 to news to Level 6 routing,
+55-second timing, survival math, real player statistics, pause, skip,
+and save preservation. PWA precache and navigation passed.
+Actual mobile and hardware-controller testing remains outstanding.
+
+PREVIOUS RELEASE
+10K HOURS | Demo 1.5.0: State Championship
+
+INSTALL
+Extract this ZIP and upload its contents to the existing GitHub Pages
+repository root, overwriting same-name files. Keep unrelated README,
+LICENSE and Archive files. Upload icons and RetroPie directories as
+directories. No engine, server build, or npm installation is required.
+Existing browser saves and controller settings are retained.
+
+LEVEL 6: STATE CHAMPIONSHIP
+Clear Levels 1 through 5 to qualify. Each fresh Level 6 run chooses
+one of eight hosts: Texas, Illinois, North Carolina, Idaho, California,
+Colorado, New York and Oregon. The host persists on mid-level saves.
+The flags are stylized pixel interpretations. State nicknames, mottos,
+birds, banners and scenery themes change with the host.
+Six waves draw on enemies from Levels 1 through 5, wearing host-state
+accents. Reinforcements approach from both sides. Some enemies block
+frontal hits and throw bouncing explosive grenades with warning markers.
+The State All-Stars duo closes the stage.
+After victory, use the on-screen button to enter the World Finals Pro Shop.
+
+WORLD FINALS PRO SHOP
+45 coins: restore one character to full health.
+10,000 coins: Golden Mallet (increased combat power).
+15,000 coins: one of three floating familiars (Puckling, Birdie, Mite).
+Familiars follow their owner and occasionally fire mini pucks at enemies.
+They sometimes refuse to work. All three have the same combat ability.
+Purchases are per character and persist across saved/replayed levels.
+The Golden Mallet can also be earned at the end of Level 6 by reaching
+100,000 score or 10,000 mastery hours. These thresholds and shop prices
+are initial balance choices, subject to playtesting.
+Candy, ping pong, foosball and pool cues are display-only.
+The velvet rope marks the unbuilt Level 7: World Championship.
+The harder second season remains future work.
+
+CONTROLS AND SAVES
+Existing 1 to 4 player drop-in, drop-out, pause, keyboard, controller,
+touch, block/parry and airborne puck mechanics are retained. Controller
+mapping and RetroPie launch files are included. Local saves and exported
+save JSON retain purchases, state qualification and progress. Familiar
+items work in earlier stages when the equipped character is loaded.
+Hardware controllers and actual phone installations need external testing.
+
+PWA
+Use the HTTPS GitHub Pages link. Safari: Share > Add to Home Screen.
+Chrome Android: Install app or Add to Home screen. Existing icon shortcuts
+may need removal and reinstallation. Export a save before changing app
+storage contexts. The service worker precaches all six levels and shops.
+It activates updates after old game windows close. It does not delete game
+saves. RetroPie retains its existing local-port workflow.
+
+VALIDATION
+Automated game harness checked the state stage waves, flanking spawns,
+guard and grenade logic, host save/restore, boss completion, prices and
+purchases, familiar replay and mini puck persistence. Earlier level combat
+regressions and PWA metadata/cache/navigation checks also passed.

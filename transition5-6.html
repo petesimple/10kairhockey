@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>10K HOURS | Channel 10K State Event Special</title>
+<meta name="theme-color" content="#110b24"><meta name="application-name" content="10K HOURS"><meta name="apple-mobile-web-app-title" content="10K HOURS"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" href="icons/favicon-32.png"><script defer src="pwa.js?v=1.5.1"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#0c0919;color:#fff3da;font-family:monospace}main{width:min(100%,1050px);margin:auto;padding:clamp(6px,1.5vw,16px)}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}h1{font-size:clamp(21px,3.6vw,32px);color:#ffe289;margin:0}header p{color:#96dce7;font-size:12px;margin:4px 0}canvas{display:block;width:100%;height:auto;max-height:72dvh;object-fit:contain;image-rendering:pixelated;border:3px solid #7956a7;background:#101124}button{font:bold 13px monospace;color:#f8eeff;background:#2f244c;border:2px solid #9f80c9;min-height:44px;cursor:pointer;padding:9px 14px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}button:focus-visible{outline:3px solid #ffdb71}button:disabled{opacity:.45;cursor:default}#skip{background:#efe08c;color:#20152e;border-color:#fff5bd}.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}#time{color:#9adce5;margin-left:auto;font-size:12px}#progress{height:5px;background:#362c47;margin-top:8px}#bar{height:100%;background:#f8d66c;width:0}#subtitle{font-size:clamp(13px,1.8vw,17px);color:#f5e9d1;min-height:2.6em;margin:8px 0 0;line-height:1.35}#status{color:#ff9b93;font-size:13px}#recover{padding:12px;color:#f8e1ad}[hidden]{display:none!important}@media(max-height:520px) and (orientation:landscape){header p{display:none}canvas{max-height:65dvh}#subtitle{min-height:0;font-size:12px}main{padding:4px}}
+</style></head><body><main>
+<header><div><h1>CHANNEL 10K NEWS</h1><p>LIVE FROM BETWEEN FLOORS • STATE EVENT SPECIAL</p></div><button id="openMenu">Ⅱ PAUSE</button></header>
+<canvas id="scene" width="960" height="540" aria-label="Animated news report featuring a Creamy Hightop mallet news anchor and the air hockey heroes"></canvas><div id="progress" role="progressbar" aria-label="Intermission progress" aria-valuemin="0" aria-valuemax="55" aria-valuenow="0"><div id="bar"></div></div><div id="subtitle" role="status" aria-live="polite"></div><div class="controls"><button id="replay">↻ REPLAY</button><button id="voice">VOICE: OFF</button><button id="skip">SKIP TO STATE EVENT ▶</button><span id="time">00:55</span></div><p id="status" role="alert"></p><div id="recover" hidden><p>This broadcast needs a completed Photon Blitz checkpoint.</p><button id="home">RETURN TO LOCKER ROOM</button></div>
+</main><script src="arcade.js?v=1.5.1"></script><script src="coop.js?v=1.5.1"></script><script src="save.js?v=1.5.1"></script><script src="pause.js?v=1.5.1"></script><script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('scene'),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
+const DURATION=55, colors=['#55dbf7','#e49bff','#71e5a1','#ff9b82'], cream='#fff0c4', pink='#ef638e', gold='#ffcf69', aqua='#6ee3ee';
+let data=GameSave.take(6);
+if(!data?.news||!GameSave.stateQualified(data.checkpoint.cleared)||data.scene){
+ $('recover').hidden=false;for(const id of ['skip','replay','voice','openMenu'])$(id).disabled=true;$('subtitle').textContent='NO SIGNAL • Complete Photon Blitz first.';$('home').onclick=()=>location.href='index.html?team=1&v=1.5.1';return;
+}
+let cp=data.checkpoint,elapsed=0,previous=null,lastBeat='',finished=false,voice=false,raf=null,lastDraw=-1;
+const atlas=new Image();atlas.src='party.png';
+const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+const txt=(s,x,y,z=18,c=cream,align='left')=>{g.font='bold '+z+'px monospace';g.textAlign=align;g.fillStyle=c;g.fillText(String(s),Math.round(x),Math.round(y))};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const ease=t=>clamp(t)**2*(3-2*clamp(t));const fmt=n=>Math.round(n).toLocaleString('en-US');
+const stats=()=>({alive:cp.players.filter(p=>p.hp>0).length,total:cp.players.length,score:cp.players.reduce((s,p)=>s+p.score,0),coins:cp.players.reduce((s,p)=>s+p.coins,0),hours:Math.floor(cp.hours)});
+const quotes=["Against all odds, I'm going to master this game. The odds can get in line.","I came here to win. And to stop getting coaching from men in sandals.","Ten thousand hours? Fine. Does arguing with the TD count?","My mallet is my therapist. It charges by the smack."];
+const exits=["I object to this segment on a technicality!","Please don't bill me for the desk.","I have officially filed a puck-related grievance.","That's for the graphic that listed my health!"];
+function beatAt(t){
+ const s=stats(),rate=Math.round(100*s.alive/s.total),p=cp.players[Math.min(cp.players.length-1,Math.floor(clamp((t-31)/10,0,.9999)*cp.players.length))];
+ if(t<5)return ['intro','CREAMY HIGHTOP','Good evening. I’m Creamy Hightop. I have no hands, yet somehow greater table manners than your opponents.'];
+ if(t<11)return ['report','CREAMY HIGHTOP','Photon Blitz is cleared! Five floors conquered. Experts say the ladies are winning incorrectly, which is apparently still winning.'];
+ if(t<17)return ['totals','CREAMY HIGHTOP',fmt(s.score)+' points, '+fmt(s.coins)+' coins and '+fmt(s.hours)+' mastery hours. Financial analysts call this a very unusual retirement plan.'];
+ if(t<23)return ['roster','CREAMY HIGHTOP','Here are the player stats. We normally blur health records, but the ladies threatened to hit the blur button with a mallet.'];
+ if(t<28)return ['survival','CREAMY HIGHTOP','Survival rate: '+rate+' percent! '+s.alive+' of '+s.total+' active players still standing. The medical team is one vending machine and a roll of tape.'];
+ if(t<31)return ['forecast','CREAMY HIGHTOP','State Event forecast: a hundred percent chance of unsolicited advice, with scattered grenades.'];
+ if(t<41)return ['quote'+p.id,p.name,quotes[p.id-1]];
+ if(t<46)return ['throw','CREAMY HIGHTOP','And now our guests are throwing their mallets at the camera. Management has described this as constructive feedback.'];
+ if(t<50)return ['packs','CREAMY HIGHTOP','Breaking news: the stairs are out of budget. Here are jetpacks. The waiver was printed on the back of your receipt.'];
+ return ['flight','CREAMY HIGHTOP','Next stop, the State Championship! The sky is the limit. Unless the tournament director calls a technical.'];
+}
+function box(x,y,w,h,c='#201c39',stroke='#786a9e'){rect(x,y,w,h,stroke);rect(x+3,y+3,w-6,h-6,c)}
+function wrap(s,x,y,w,size,c=cream,align='left',line=size+5){
+ g.font='bold '+size+'px monospace';let words=s.split(' '),row='',lines=[];for(const a of words){const n=row?row+' '+a:a;if(row&&g.measureText(n).width>w){lines.push(row);row=a}else row=n}if(row)lines.push(row);for(const [i,l] of lines.entries())txt(l,x,y+i*line,size,c,align);
+}
+function broadcastFrame(t){
+ rect(0,0,960,540,'#11132b');
+ for(let y=0;y<440;y+=32)rect(0,y,960,1,'#27213e');
+ rect(0,0,960,43,'#2e174b');rect(0,43,960,3,'#a17ac1');rect(18,10,112,24,'#dc345b');txt('● LIVE',74,28,18,'#fff','center');txt('CHANNEL 10K',146,29,23,gold);txt('STATE EVENT SPECIAL',940,28,16,aqua,'right');
+ rect(0,441,960,99,'#090a1b');rect(0,441,960,3,'#eebc6a');rect(0,520,960,20,'#3b204e');
+ const ticker='   BREAKING: WOMEN DISCOVER PLAYING AIR HOCKEY DOES NOT REQUIRE A LECTURE   •   LEVEL 6 AWAITS   •   MALLETS ARE NOT AIRCRAFT CERTIFIED   •   ';
+ const period= ticker.length*9.6,offset=(t*82)%period;for(let i=-1;i<=2;i++)txt(ticker,-offset+i*period,535,15,'#fff1c1');
+}
+function mallet(x,y,k=1,angle=0,talk=false,t=0,anchor=false){
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(k,k);
+ rect(-34,-60,68,58,'#2a1536');rect(-28,-63,56,61,'#594240');rect(-23,-57,46,58,'#ead4a1');rect(-18,-57,36,4,'#fff9dc');rect(-25,-4,50,11,'#c89063');
+ // The high top handle and flared mallet base have different pixel shading.
+ rect(-47,2,94,10,'#3a1c3e');rect(-56,12,112,13,'#34203c');rect(-61,25,122,16,'#35203c');rect(-56,16,112,19,'#e7d3a4');rect(-50,12,100,7,'#fff3cb');rect(-48,32,96,5,'#a37b50');rect(-53,20,106,6,'#f5e5c4');
+ if(anchor){
+  const blink=t%4.7>4.55;rect(-16,-38,12,blink?3:13,'#211a2e');rect(5,-38,12,blink?3:13,'#211a2e');if(!blink){rect(-14,-36,4,4,'#fff');rect(7,-36,4,4,'#fff')}
+  rect(-19,-45,14,3,'#70503c');rect(6,-45,14,3,'#70503c');rect(-10,-17,21,talk?5+Math.floor(Math.abs(Math.sin(t*15))*7):3,'#4a212e');if(talk)rect(-5,-14,11,3,'#f78e8f');
+  rect(-9,10,18,6,'#ee597b');rect(-5,16,10,13,'#bd365e');rect(-2,29,4,5,'#ffe1b6');
+ }
+ g.restore();
+}
+function anchor(t,small=false,angry=false){
+ let x=190,y=235,scale=2.05;rect(28,61,328,315,'#251e43');box(43,77,298,178,'#142c53','#4f557c');
+ for(let i=0;i<11;i++){let h=20+((i*31)%87);rect(48+i*27,247-h,19,h,'#2d4b77');rect(52+i*27,241-h,6,6,'#6ab7c0')}
+ rect(43,231,298,11,'#233559');txt('10K',192,128,48,'#385581','center');
+ let shake=angry?Math.sin(t*85)*7:0;
+ mallet(x+shake,y+Math.sin(t*2.8)*2,scale,angry?Math.sin(t*7)*.1:0,true,t,true);
+ // Microphone and papers
+ rect(278,285,11,32,'#121425');rect(269,276,28,15,'#18192e');rect(273,280,20,5,'#8aacc9');rect(281,310,25,6,'#625069');
+ rect(23,314,340,15,'#c39a71');rect(31,329,324,72,'#47315e');rect(39,337,308,7,'#6d4b78');txt('10K NEWS',193,373,28,gold,'center');rect(42,388,302,5,'#87e7e6');
+ rect(44,301,93,11,'#f2ddb3');rect(52,304,59,2,'#a49589');
+ box(34,400,318,32,'#281f41','#7c628f');txt('CREAMY HIGHTOP • ANCHOR',193,421,16,cream,'center');
+}
+function graphic(t,id){
+ box(378,60,554,372,'#19243e','#8c79b7');
+ rect(383,64,544,39,'#3b2d57');txt(id==='intro'||id==='report'?'PHOTON BLITZ: DEFEATED':id==='totals'?'THE ROAD TO 10,000 HOURS':id==='roster'?'PLAYER PERFORMANCE':id==='survival'?'ACTUAL PARTY SURVIVAL':id==='forecast'?'STATE EVENT WEATHER ALERT':'SPECIAL REPORT',400,90,20,gold);
+ let s=stats();
+ if(id==='intro'||id==='report'){
+  txt('5',485,245,115,gold,'center');txt('FLOORS',485,275,20,aqua,'center');txt('CLEARED',485,298,20,aqua,'center');
+  for(let i=0;i<6;i++){let x=574+i*50,y=345-i*39;rect(x,y,41,28,i===5?'#92528e':'#287e87');rect(x,y,41,4,i===5?gold:aqua);txt(i+1,x+20,y+21,16,cream,'center')}
+  txt('STATE EVENT NEXT',655,398,20,cream,'center');
+ }else if(id==='totals'){
+  const rows=[['PARTY SCORE',fmt(s.score)],['COINS COLLECTED',fmt(s.coins)],['MASTERY HOURS',fmt(s.hours)+' / 10,000']];
+  rows.forEach((r,i)=>{let y=117+i*88;rect(398,y,511,76,'#263553');txt(r[0],413,y+23,16,aqua);txt(r[1],413,y+59,32,gold)});
+  rect(410,398,480,11,'#382f51');rect(410,398,Math.round(480*clamp(s.hours/10000)),11,aqua);
+ }else if(id==='roster'){
+  const small=cp.players.length>2,cols=small?2:1,w=small?250:510,h=small?145:145;cp.players.forEach((p,i)=>{let x=398+(i%cols)*258,y=112+Math.floor(i/cols)*153,c=colors[p.id-1];box(x,y,w,h,'#24324e',c);hero(p,x+37,y+99,0,0,.65);txt(p.name,x+73,y+25,16,c);txt('SCORE '+fmt(p.score),x+73,y+47,13);txt('COINS '+fmt(p.coins),x+73,y+67,13);txt('HP '+Math.round(p.hp)+'%',x+73,y+87,13);rect(x+73,y+95,w-85,8,'#522c4c');rect(x+73,y+95,(w-85)*p.hp/100,8,p.hp>0?'#75e3a3':pink);txt(p.golden?'GOLDEN MALLET':('MALLET LV '+(p.upgrade+1)),x+12,y+129,13,gold)});
+ }else if(id==='survival'){
+  const rate=Math.round(100*s.alive/s.total);txt(rate+'%',654,245,110,rate===100?'#83efae':gold,'center');txt(s.alive+' / '+s.total+' ACTIVE HEROES STILL STANDING',654,280,18,cream,'center');
+  cp.players.forEach((p,i)=>{let x=654+(i-(s.total-1)/2)*100;hero(p,x,390,0,0,.8);txt(p.hp>0?'ALIVE':'DOWN',x,413,13,p.hp>0?aqua:pink,'center')});
+ }else{
+  txt('100%',655,211,94,gold,'center');txt('CHANCE OF QUESTIONABLE ADVICE',655,248,20,cream,'center');for(let i=0;i<7;i++){let x=425+i*70,y=332+Math.sin(t*3+i)*16;rect(x,y,28,18,'#7d8150');rect(x+8,y-8,12,9,'#e1a36c');rect(x+10,y-12,7,3,'#f9d07f')}txt('SCATTERED GRENADES',655,398,20,pink,'center');
+ }
+}
+function hero(p,x,y,state=0,frame=0,scale=1,flip=false){
+ if(atlas.complete&&atlas.naturalWidth){Coop.sprite(g,atlas,p.id,frame,state,x,y,96*scale,112*scale,flip);return}
+ // Visible fallback during image load.
+ rect(x-13*scale,y-61*scale,26*scale,22*scale,colors[p.id-1]);rect(x-9*scale,y-80*scale,18*scale,20*scale,'#c88b64');rect(x-11*scale,y-39*scale,8*scale,34*scale,'#30253d');rect(x+3*scale,y-39*scale,8*scale,34*scale,'#30253d');
+}
+function pack(x,y,t,p,fire,k=1){
+ const c=colors[p.id-1];g.save();g.translate(x,y);g.scale(k,k);rect(-26,-78,14,43,'#272841');rect(13,-78,14,43,'#272841');rect(-23,-74,9,33,'#a2b7ca');rect(15,-74,9,33,'#a2b7ca');rect(-23,-70,9,8,c);rect(15,-70,9,8,c);rect(-22,-39,8,5,'#e8e4f5');rect(16,-39,8,5,'#e8e4f5');if(fire){const len=20+Math.abs(Math.sin(t*38+p.id))*24;for(const a of [-21,17]){rect(a,-34,8,len,'#f97945');rect(a+2,-34,4,len*.8,'#fff0a0');rect(a-2,-20+len,12,7,'#8955b0')}}g.restore();
+}
+function stage(t,id){
+ rect(20,61,920,372,'#1b2140');rect(20,314,920,119,'#38294f');
+ for(let i=0;i<11;i++){let x=35+i*90;rect(x,71,4,241,'#333d65');rect(x,292,60,6,'#476084')}
+ txt(id==='flight'?'DEPARTURES  •  STATE EVENT':'10K PRESS CONFERENCE',480,92,21,aqua,'center');rect(20,314,920,6,'#a082ac');
+ let current=beatAt(t),n=cp.players.length;
+ cp.players.forEach((p,i)=>{
+  let x=480+(i-(n-1)/2)*Math.min(205,780/n),y=360,scale=n===1?1.48:1.3,active=current[0]==='quote'+p.id,throwing=t>=41&&t<46,flight=t>=50,armed=t>=46;
+  if(flight){let f=ease((t-50-i*.23)/4.5);y=360-510*f;x+=Math.sin(f*Math.PI*2+i)*26}
+  let tossStart=41+i*.42,throwPhase=clamp((t-tossStart)/1.6),exitsNow=t>=tossStart&&t<tossStart+1.6;
+  if(!flight){rect(x-43,364,86,5,'#21162f');if(active)rect(x-53,370,106,4,colors[p.id-1])}
+  if(armed)pack(x,y,t,p,flight,1.25);
+  hero(p,x,y,exitsNow?3:flight?2:0,exitsNow?Math.min(3,Math.floor(throwPhase*4)):Math.floor(t*4)%4,scale);
+  if(exitsNow){let a=throwPhase,mx=x+(480-x)*a+Math.sin(i+1)*a*80,my=y-72-180*Math.sin(a*Math.PI)-75*a;mallet(mx,my,.45+a*.25,a*7, false,t)}
+  if(!flight){box(x-77,380,154,29,'#25203e',colors[p.id-1]);txt(p.name,x,400,16,colors[p.id-1],'center');if(armed)txt('JETPACK '+(p.hp>0?'READY':'MEDICAL LIFT'),x,426,12,gold,'center')}
+  if(active){box(clamp(x-138,24,660),116,276,105,'#fff0cb',colors[p.id-1]);wrap(quotes[p.id-1],clamp(x-138,24,660)+138,145,248,15,'#2c1c38','center',19)}
+  if(throwing&&t>=tossStart&&t<tossStart+2.5){let bw=n===4?184:208,bx=clamp(x-bw/2,26,934-bw);box(bx,118,bw,75,'#fff0cb',colors[p.id-1]);wrap(exits[p.id-1],bx+bw/2,143,bw-18,14,'#2c1c38','center',17)}
+ });
+ if(t>=44&&t<46){let f=ease((t-44)/.4);txt('TECHNICAL DIFFICULTIES',480+Math.sin(t*80)*3,111,28,pink,'center');rect(20,Math.round(180+Math.sin(t*13)*65),920,3,'#f4dbef')}
+ if(t>=46&&t<50){txt('JETPACKS: 100% NOT TOURNAMENT LEGAL',480,125,18,gold,'center')}
+ if(t>=53){let alpha=clamp((t-53)/.8);g.save();g.globalAlpha=alpha;box(186,146,588,160,'#0d1a35',gold);txt('LEVEL 6',480,191,27,aqua,'center');txt('STATE CHAMPIONSHIP',480,242,40,gold,'center');txt('CLEAR FOR TAKEOFF',480,277,18,cream,'center');g.restore()}
+}
+function draw(t){
+ const [id,speaker,line]=beatAt(t);broadcastFrame(t);
+ if(t<31){anchor(t);graphic(t,id)}else stage(t,id);
+ txt(speaker.toUpperCase(),20,465,16,gold);wrap(line,20,488,918,16,cream,'left',19);
+}
+function speak(line){if(!voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(line);const bounds=[5,11,17,23,28,31,41,46,50,55];let remaining=bounds.find(b=>b>elapsed)-elapsed;if(elapsed>=31&&elapsed<41)remaining=31+(Math.floor((elapsed-31)/10*cp.players.length)+1)*10/cp.players.length-elapsed;u.rate=Math.max(1.1,Math.min(1.85,line.split(/\s+/).length/Math.max(1,remaining)/2.8));u.pitch=.95;speechSynthesis.speak(u)}catch{}}
+function cancelVoice(){try{window.speechSynthesis?.cancel()}catch{}}
+function showBeat(t){const [id,speaker,line]=beatAt(t);if(id===lastBeat)return;lastBeat=id;$('subtitle').textContent=speaker+': '+line;speak(line)}
+function save(){data.news=true;data=GameSave.store(data);cp=data.checkpoint;return data}
+function change(id,joining){
+ const old=cp.players.slice(),bench=cp.bench.slice();let p=joining?Coop.takeBench(id,cp.bench,cp.players):cp.players.find(a=>a.id===id);
+ if(!p||(!joining&&cp.players.length<=1))return;
+ if(joining){cp.bench=cp.bench.filter(a=>a.id!==id);cp.players.push(p);cp.players.sort((a,b)=>a.id-b.id)}else{cp.bench=Coop.park(p,cp.bench);cp.players=cp.players.filter(a=>a.id!==id)}
+ try{save()}catch(e){cp.players=old;cp.bench=bench;throw e}elapsed=0;lastBeat='';previous=null;
+}
+function finish(){if(finished||pause.isOpen())return;finished=true;cancelVoice();try{data.news=false;data=GameSave.store(data);location.href=GameSave.launch(data)}catch(e){data.news=true;finished=false;$('status').textContent='Unable to save: '+e.message+' — try Skip again.'}}
+function render(){draw(elapsed);showBeat(elapsed);$('bar').style.width=(elapsed/DURATION*100)+'%';$('progress').setAttribute('aria-valuenow',String(Math.round(elapsed)));$('time').textContent='00:'+String(Math.ceil(DURATION-elapsed)).padStart(2,'0')}
+function tick(now){if(finished)return;const dt=previous===null?0:Math.min(.15,Math.max(0,(now-previous)/1000));previous=now;if(!pause.isOpen()&&!document.hidden){elapsed=Math.min(DURATION,elapsed+dt);render();if(elapsed>=DURATION)finish()}if(!finished)raf=requestAnimationFrame(tick)}
+function replay(){if(finished||pause.isOpen())return;cancelVoice();elapsed=0;previous=null;lastBeat='';render()}
+const pause=GamePause.mount({getPlayers:()=>cp.players,getBench:()=>cp.bench,leave:id=>change(id,false),rejoin:id=>change(id,true),save,exit:()=>{save();location.href='index.html?team=1&v=1.5.1'},onPause:cancelVoice,onResume:()=>{previous=null;lastBeat=''}});
+$('skip').onclick=finish;$('replay').onclick=replay;$('voice').onclick=()=>{voice=!voice;$('voice').textContent='VOICE: '+(voice?'ON':'OFF');if(voice)speak(beatAt(elapsed)[2]);else cancelVoice()};
+if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){$('voice').disabled=true;$('voice').textContent='VOICE UNAVAILABLE'}
+addEventListener('pagehide',cancelVoice);document.addEventListener?.('visibilitychange',()=>{previous=null;if(document.hidden)cancelVoice();else lastBeat=''});
+Arcade.edge(k=>{if(pause.blocked())return;if(k==='ok')finish();if(k==='back')replay()});
+render();raf=requestAnimationFrame(tick);
+})();
+</script></body></html>

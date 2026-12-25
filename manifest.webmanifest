@@ -2,7 +2,7 @@
   "id": "./",
   "name": "10K HOURS: The Air Hockey Quest",
   "short_name": "10K HOURS",
-  "description": "Retro pixel art air hockey arcade brawler for one to four players.",
+  "description": "Retro pixel art air hockey arcade brawler for one to four players. Six playable floors.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
