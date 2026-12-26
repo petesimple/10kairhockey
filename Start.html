@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<script defer src="pwa.js?v=1.5.1"></script>
+<script defer src="pwa.js?v=1.6.0"></script>
 
 <style>
 :root{color-scheme:dark;--gold:#ffe28b;--ink:#110b24;--violet:#3d2355;--pink:#e85cd0;--cyan:#48e2df;--muted:#cbbada}
@@ -33,7 +33,7 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-web
 <body><main class="shell">
 <section class="panel" aria-label="Main game menu">
 <img class="logo" src="10Klogo.png" alt="10K HOURS: The Air Hockey Quest">
-<p class="edition">DEMO V1.5.1</p>
+<p class="edition">DEMO V1.6.0</p>
 <div class="menu" aria-label="Game options">
 <button id="resume" hidden><b>▶ RESUME CURRENT GAME</b><small>Return to the action</small></button>
 <button id="newGame" class="primary"><b>▶ START NEW GAME</b><small>Create a team in the locker room</small></button>
@@ -53,8 +53,8 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-web
 <section class="world" aria-label="Seven floor world map">
 <div class="map" id="map">
 <img src="10KQuest.png" alt="Seven floor air hockey championship tower">
-<div class="mapNote"><span>WORLD MAP</span><small>6 OF 7 FLOORS BUILT</small></div>
-<div class="facade" style="--l:28.8%;--t:12.7%;--w:45.6%;--h:8.7%" aria-label="Level 7, under construction"><div class="sign">LEVEL 7<br>COMING SOON</div><div class="windows"><i></i><i></i><i></i><i></i></div></div>
+<div class="mapNote"><span>WORLD MAP</span><small>7 OF 7 FLOORS BUILT</small></div>
+<button id="sevenStatus" class="floor" data-level="7" style="--l:28.8%;--t:12.7%;--w:45.6%;--h:8.7%" aria-label="Level 7, World Championship"><span>LOCKED</span></button>
 <button id="sixStatus" class="floor" data-level="6" style="--l:26.4%;--t:24.1%;--w:49.3%;--h:9.1%" aria-label="Level 6, State Championship"><span>LOCKED</span></button>
 <button id="fiveStatus" class="floor" data-level="5" style="--l:24.4%;--t:35%;--w:52.2%;--h:9.4%" aria-label="Level 5, Photon Blitz"><span>LOCKED</span></button>
 <button id="fourStatus" class="floor" data-level="4" style="--l:22.4%;--t:46.6%;--w:55.4%;--h:9.6%" aria-label="Level 4, Idaho Potato State Games"><span>LOCKED</span></button>
@@ -63,11 +63,11 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-web
 <button class="floor" data-level="1" style="--l:16.6%;--t:81.1%;--w:64.2%;--h:12.1%" aria-label="Play Level 1, 7•6 Clubhouse"><span>PLAY ▶</span></button>
 </div><footer class="worldfooter"><strong>THE ROAD TO 10,000 HOURS</strong><span>Floor 7 under construction</span></footer>
 </section>
-</main><script src="arcade.js?v=1.5.1"></script><script src="save.js?v=1.5.1"></script><script>
+</main><script src="arcade.js?v=1.6.0"></script><script src="save.js?v=1.6.0"></script><script>
 (()=> {
  const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),embedded=window.parent!==window,active=embedded&&q.get('active')==='1',origin=location.origin==='null'?'*':location.origin;
  const say=s=>$('status').textContent=s;
- function refresh(){const data=GameSave.local(),card=$('savecard');$('fourStatus').innerHTML=GameSave.qualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–3</span>';$('fiveStatus').innerHTML=GameSave.photonQualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–4</span>';$('sixStatus').innerHTML=GameSave.stateQualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–5</span>';card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · $'+s.coins+' · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Collect coins and sacks. The shop opens after Chicago.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
+ function refresh(){const data=GameSave.local(),card=$('savecard');$('sevenStatus').innerHTML=GameSave.worldsQualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–6</span>';$('fourStatus').innerHTML=GameSave.qualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–3</span>';$('fiveStatus').innerHTML=GameSave.photonQualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–4</span>';$('sixStatus').innerHTML=GameSave.stateQualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–5</span>';card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · $'+s.coins+' · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Collect coins and sacks. The shop opens after Chicago.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
  function message(action){if(embedded)parent.postMessage({type:'10k-menu',action},origin)}
  function navigate(url){if(embedded)parent.postMessage({type:'10k-menu',action:'navigate',url},origin);else location.href=url}
  let pendingAction=null;

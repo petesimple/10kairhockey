@@ -1,3 +1,54 @@
+10K HOURS | Demo 1.6.0: World Championship
+
+THE SEVEN FLOOR CAMPAIGN IS PLAYABLE
+Clear floors 1 through 6, then select World Championship from the locker
+room or enter after the State Event pro shop. Your party, coins, scores,
+health, equipment, familiars and mastery hours transfer into Level 7.
+
+WORLD CHAMPIONSHIP
+Descend six stadium sections, defeat elite mixed goons (flanking, blocking,
+dodging and grenade attacks) and face three returning mini boss encounters:
+Puck Buddies, Scuba Steve and Second Term Potato Prez. The last throws
+bouncing potato grenades and puck volleys. The championship arena features
+blue stadium seating inspired by Houston's George R Brown Convention Center,
+TV cameras, hot lights, a center air hockey table and nine ranked VIP seats.
+The final champion uses the original Level 1 fighter with a reversed cap
+and three attack phases, including parries, blocks, strikes, slams, dashes,
+puck volleys, zigzag pucks, grenades and telegraphed lightning. The legendary
+Creamy Hightop is equipped when entering the championship match. Clear the
+final match to earn the completed floor and return to the locker room.
+Real player names are used for a fictional arcade sporting tribute.
+
+RANKINGS
+On new championship runs the game attempts to fetch the live published
+World Rank column, not the adjacent Mitic ratings. The current match keeps
+its roster once the boss arrives. If the request fails, the game uses the
+daily GitHub snapshot or cached/bundled rankings. The bundled roster was
+verified December 25, 2026. Offline play does not depend on the feed.
+To enable the daily snapshot refresh, include the hidden .github folder
+and tools folder in the repository; enable Actions and allow this workflow
+to write the main branch. Run Refresh world rankings manually once under
+Actions. The scheduled job validates the top ten before publishing.
+The ranking feed and scheduled action still require a deployed smoke test.
+
+INSTALL
+Extract and upload all contents at the repository root, including LVL7.html,
+worlds-art.js, worlds-rankings.js, world-rankings.json, and the .github
+workflow and tools folder. All game files are versioned together at 1.6.0.
+Close old game tabs and relaunch to activate the new PWA service worker.
+Existing local save keys are retained.
+
+VALIDATION
+Automated simulation checked qualification, live ranking column parsing,
+both-side elite spawning, all three rematches, boss phases, projectiles,
+lightning, parry, table collision, Creamy Hightop, in-level save/restore,
+clear state and return to locker room. Level 6 shop handoff retained
+purchased gear, familiar and health. Previous state/news tests and simulated
+offline precache/navigation passed for all 14 HTML pages. Physical mobile
+and controller testing and full human difficulty playthrough remain pending.
+No new soundtrack was added. Season Two remains a future expansion.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.5.1: Channel 10K News
 
 NEW: LEVEL 5 TO LEVEL 6 INTERMISSION
