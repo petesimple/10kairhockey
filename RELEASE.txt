@@ -1,3 +1,32 @@
+10K HOURS | Demo 1.6.4: Classic Touch Controls & Try Again
+
+Sammy reported that he preferred controls on both sides and that the
+Game Over screen asked him to press R on a phone with no keyboard.
+
+CLASSIC SPLIT is now the default touch layout. Landscape puts movement
+on the far left, actions on the far right and the game between them when
+one player is selected. Portrait keeps the canvas immediately above the
+separate left and right thumb groups; no large gap between them.
+Selecting ALL with several players keeps the non-overlapping panel layout.
+Pause > Settings > TOUCH: CLASSIC SPLIT / COMPACT DOCK switches between
+the layouts and saves that preference locally across levels.
+
+GAME OVER: A real, tappable TRY AGAIN button appears on every combat floor.
+It uses the same existing restart-level checkpoint logic, so no keyboard
+or pause-menu navigation is needed. Keyboard R and controller A remain.
+The retry button is hidden during normal play, victory and pause.
+
+Includes all seven levels, music, settings, saves, PWA and RetroPie support.
+Install the entire ZIP contents in the GitHub Pages root. The updated
+service worker precaches the new retry script and shared layout files.
+Existing save data is not deleted. Close old tabs and reopen after deployment.
+
+TESTING: 704 viewport/player/mode geometry cases; restart, keyboard retry,
+pause, movement, attacks and saved touch preference verified in simulated
+game runtime on all seven floors; PWA precache/offline navigation verified.
+Physical iPhone and Messenger testing remains pending. Not deployed live.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.6.3: Mobile Controls Hotfix
 
 Sammy & Jeyson reported the touch controls collapsing into a thin clipped

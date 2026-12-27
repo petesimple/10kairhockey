@@ -1,15 +1,15 @@
 /* Explicit viewport geometry; never measure a flex child to size its parent. */
 (function(root){
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
- function calculate(width,height,count=1,all=false,room=false,safe={}){
+ function calculate(width,height,count=1,all=false,room=false,safe={},mode="split"){
   const l=Math.ceil(safe.left||0),r=Math.ceil(safe.right||0),t=Math.ceil(safe.top||0),b=Math.ceil(safe.bottom||0);
   const w=Math.max(1,Math.floor(width)-l-r),h=Math.max(1,Math.floor(height)-t-b);
   const n=all?clamp(Number(count)||1,1,4):1;
   const cols=n>1&&(w>=500||(n>=3&&h<520&&w>=300))?2:1,rows=Math.ceil(n/cols);
   const pad=5,gap=4,innerGap=3,title=13,options=32,top=36,bottom=4;
   // Single selected player in landscape: thumb controls flank the canvas.
-  if(n===1&&w>=600&&h<w*.68){
-   const key=clamp(Math.floor(Math.min(52,w*.064,(h-top-bottom-options-2*pad-gap-2*innerGap)/3)),24,52);
+  if(mode==="split"&&n===1&&w>=480&&h>=200&&h<w*.72){
+   const key=clamp(Math.floor(Math.min(52,w*.064,(w*.54-2*(pad+6)-4*innerGap)/6,(h-top-bottom-options-2*pad-gap-2*innerGap)/3)),24,52);
    const flank=3*key+2*innerGap;
    const dockY=top,dockH=h-top-bottom,panel=dockH-options-2*pad-gap;
    const gameSpace=panel-4;
@@ -29,8 +29,13 @@
   const gameSpace=Math.max(1,dockY-top-6);
   const gameW=Math.min(w,Math.floor(gameSpace*16/9));
   const gameH=gameW*9/16;
-  return {width:w,height:h,left:l,top:t,cols,rows,key,pad,gap,innerGap,title,options,panel,dockH,dockY,gameW,gameH,gameX:(w-gameW)/2,gameY:top+(gameSpace-gameH)/2,side:0};
+  return {width:w,height:h,left:l,top:t,cols,rows,key,pad,gap,innerGap,title,options,panel,dockH,dockY,gameW,gameH,gameX:(w-gameW)/2,gameY:mode==="split"?dockY-6-gameH:top+(gameSpace-gameH)/2,side:0,flank:3*key+2*innerGap};
  }
+ const pref="10k-touch-layout";
+ function mode(){try{return root.localStorage.getItem(pref)==="dock"?"dock":"split"}catch{return "split"}}
+ let fallbackMode=null;
+ function currentMode(){return fallbackMode||mode()}
+ function setMode(value){fallbackMode=value==="dock"?"dock":"split";try{root.localStorage.setItem(pref,fallbackMode)}catch{}update();return fallbackMode}
  let surface,dock,media,probe,frame=0;
  function layout(){
   frame=0;if(!surface||!dock)return;
@@ -41,8 +46,9 @@
   const vv=root.visualViewport;
   const style=root.getComputedStyle(probe);
   const safe={left:parseFloat(style.paddingLeft)||0,right:parseFloat(style.paddingRight)||0,top:parseFloat(style.paddingTop)||0,bottom:parseFloat(style.paddingBottom)||0};
-  const a=calculate(vv?.width||root.innerWidth,vv?.height||root.innerHeight,Number(dock.dataset.count),dock.dataset.all==='true',surface.id==='room',safe);
+  const a=calculate(vv?.width||root.innerWidth,vv?.height||root.innerHeight,Number(dock.dataset.count),dock.dataset.all==='true',surface.id==='room',safe,currentMode());
   surface.classList.toggle("mobile-side-controls",!!a.side);
+  surface.classList.toggle("mobile-split-controls",currentMode()==="split");
   for(const [k,v] of Object.entries(a))surface.style.setProperty('--ml-'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),['cols','rows'].includes(k)?String(v):v+'px');
  }
  function schedule(){if(!frame)frame=root.requestAnimationFrame(layout)}
@@ -58,5 +64,5 @@
   layout();
  }
  function update(){if(!surface)mount();else layout()}
- root.MobileLayout={calculate,mount,update};
+ root.MobileLayout={calculate,mount,update,mode:currentMode,setMode};
 })(typeof window!=='undefined'?window:globalThis);

@@ -23,6 +23,7 @@ window.GamePause=(()=>{
   function renderSettings(){
    title('⚙ SETTINGS');
    card.append(choice('CONTROLLER MAPPING',()=>nav('controller'),true));
+   if(window.MobileLayout){card.append(text('TOUCH CONTROL LAYOUT','#8eece2'),choice('TOUCH: '+(MobileLayout.mode()==='split'?'CLASSIC SPLIT':'COMPACT DOCK'),()=>{MobileLayout.setMode(MobileLayout.mode()==='split'?'dock':'split');render()}));}
    if(window.GameAudio){
     card.append(text('♪ AUDIO MIXER'+(GameAudio.title()?'  •  '+GameAudio.title():''),'#8eece2'));
     for(const [key,label] of [['music','MUSIC'],['fx','SOUND EFFECTS']]){

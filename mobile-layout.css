@@ -32,3 +32,15 @@ html.mobile-arcade main.mobile-side-controls #touchControls .touchTitle{display:
 html.mobile-arcade main.mobile-side-controls #touchControls .pad{grid-column:1!important;grid-row:1!important}
 html.mobile-arcade main.mobile-side-controls #touchControls .actions{grid-column:3!important;grid-row:1!important}
 html.mobile-arcade main.mobile-side-controls #touchControls button{pointer-events:auto!important}
+/* Classic split: keep movement at the left edge and combat at the right,
+   with the artwork immediately above on portrait and between them in landscape. */
+html.mobile-arcade main.mobile-split-controls:not(.mobile-side-controls) #touchControls .touchPanel{grid-template-columns:var(--ml-flank) minmax(0,1fr) var(--ml-flank)!important;max-width:none!important}
+html.mobile-arcade main.mobile-split-controls:not(.mobile-side-controls) #touchControls .pad{grid-row:2!important;grid-column:1!important}
+html.mobile-arcade main.mobile-split-controls:not(.mobile-side-controls) #touchControls .actions{grid-row:2!important;grid-column:3!important}
+html.mobile-arcade main.mobile-split-controls:not(.mobile-side-controls) #touchControls{background:transparent!important}
+html.mobile-arcade main.mobile-split-controls #touchControls .touchOptions button{border-radius:10px!important}
+html.mobile-arcade main.mobile-split-controls #touchControls .pad button,html.mobile-arcade main.mobile-split-controls #touchControls .actions button{border-radius:10px!important}
+#retryLevel[hidden]{display:none!important}
+#retryLevel{position:fixed;z-index:10;left:50%;top:65%;transform:translate(-50%,-50%);min-height:44px;max-width:90vw;padding:8px 20px;border:2px solid #ffe57c;border-radius:8px;background:#7641a0;color:#fff5be;font: bold 15px monospace;box-shadow:0 4px 0 #2f1d4c;touch-action:manipulation;cursor:pointer;white-space:nowrap}
+html.mobile-arcade #room.mobile-split-controls:not(.mobile-side-controls) #touchControls .touchPanel{grid-template-columns:var(--ml-flank) minmax(0,1fr)!important}
+html.mobile-arcade #room.mobile-split-controls:not(.mobile-side-controls) #touchControls .actions{grid-column:2!important}
