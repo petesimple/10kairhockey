@@ -37,7 +37,7 @@ window.Coop=(()=>{
   const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared),bench:cleanBench(bench,players)};
   write(data);location.href=url(target,data)
  }
- function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.6.0'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
+ function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.6.1'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
   for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade);q.set('z'+p.id,p.zig?'1':'0');q.set('en'+p.id,p.energy?'1':'0');q.set('gold'+p.id,p.golden?'1':'0');q.set('cream'+p.id,p.creamy?'1':'0');q.set('fam'+p.id,p.familiar||'')}
   return target+'?'+q.toString();
  }
@@ -45,8 +45,20 @@ window.Coop=(()=>{
   const hro=heroes[id-1];ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.filter=hro.filter;ctx.drawImage(atlas,frame*96,(hro.atlas*5+state)*112,96,112,-w/2,-h,w,h);ctx.restore();
  }
  function attach({getPlayers,getBench=()=>[],join,canJoin,onUpdate}){
-  const keyboard=new Set(),touch=new Map(),pads=new Map();let startHeld=new Map(),claimP1=false,selected=1,all=false;
+  const keyboard=new Set(),touch=new Map(),pads=new Map();let startHeld=new Map(),claimP1=false,selected=1,all=false,tick=0;const buffered=new Map(),previous=new Map();
+  const bufferable=[4,5,6,7,8,9];const inputKey=(id,a)=>id+":"+a;
+  function queue(id,a){if(bufferable.includes(a))buffered.set(inputKey(id,a),tick+8)}
   const root=document.getElementById('coopControls');const mobile=document.getElementById('touchControls');
+  // Size the locker-room artwork exactly to remaining space so its exit hit regions stay aligned.
+  function fitRoom(){
+   const room=document.getElementById('room'),stage=room?.querySelector('.stage');
+   if(!stage||!mobile||typeof matchMedia!=='function')return;
+   if(!matchMedia('(pointer:coarse),(max-width:800px)').matches){stage.style.removeProperty('width');stage.style.removeProperty('height');stage.style.removeProperty('max-height');return}
+   const available=room.clientHeight-mobile.offsetHeight-4, width=Math.max(1,Math.min(room.clientWidth,available*16/9));
+   stage.style.width=width+'px';stage.style.height=width*9/16+'px';stage.style.maxHeight='none';
+  }
+  if(typeof ResizeObserver!=='undefined'&&mobile){const observer=new ResizeObserver(fitRoom);observer.observe(mobile);if(document.getElementById('room'))observer.observe(document.getElementById('room'))}
+  addEventListener('resize',fitRoom);
   const player=id=>getPlayers().find(p=>p.id===id);
   function next(pad=null){const parked=getBench().filter(p=>!player(p.id));return parked.find(p=>pad&&p.pad===pad.index&&(!p.padId||p.padId===pad.id))?.id||parked[0]?.id||[1,2,3,4].find(i=>!player(i))}
   function add(id=next(),pad=null){if(!id||!canJoin())return null;let p=player(id)||join(id);if(p&&pad){p.pad=pad.index;p.padId=pad.id||''}refresh();return p}
@@ -55,10 +67,11 @@ window.Coop=(()=>{
    root.querySelector('#partyStatus').textContent=list.length+'/4 PLAYERS  •  '+list.map(p=>'P'+p.id+' '+p.name+(p.pad!=null?' 🎮':'')).join('  |  ');
    root.querySelector('#joinNext').disabled=list.length>=4||!canJoin();
    root.querySelector('#claimP1').textContent=claimP1?'Press START on P1 controller':'Assign P1 controller';
-   if(mobile){mobile.querySelectorAll('[data-select]').forEach(b=>{let id=Number(b.dataset.select);b.hidden=id>0&&!player(id);if(id>0&&player(id))b.textContent='P'+id+' '+player(id).name;b.classList.toggle('selected',id===selected&&!all||id===0&&all)});mobile.querySelectorAll('.touchPanel').forEach(p=>{let id=Number(p.dataset.panel);p.hidden=!player(id)||(!all&&selected!==id);const title=p.querySelector('.touchTitle');if(title&&player(id))title.textContent='P'+id+' '+player(id).name;p.querySelectorAll('.special').forEach(b=>{const enabled=Number(b.dataset.action)===8?player(id)?.zig:player(id)?.energy;b.disabled=!enabled;b.title=enabled?'Special attack ready':'Collect equipment in Photon Blitz'})});}
-   onUpdate?.();
+   if(mobile){mobile.dataset.all=String(all);mobile.dataset.count=String(list.length);mobile.querySelectorAll('[data-select]').forEach(b=>{let id=Number(b.dataset.select);b.hidden=id>0&&!player(id);if(id>0&&player(id))b.textContent='P'+id+' '+player(id).name;b.classList.toggle('selected',id===selected&&!all||id===0&&all)});mobile.querySelectorAll('.touchPanel').forEach(p=>{let id=Number(p.dataset.panel);p.hidden=!player(id)||(!all&&selected!==id);const title=p.querySelector('.touchTitle');if(title&&player(id))title.textContent='P'+id+' '+player(id).name;p.querySelectorAll('.special').forEach(b=>{const enabled=Number(b.dataset.action)===8?player(id)?.zig:player(id)?.energy;b.disabled=!enabled;b.title=enabled?'Special attack ready':'Collect equipment in Photon Blitz'})});}
+   onUpdate?.();fitRoom();
   }
   function poll(){
+   tick++;for(const [k,end] of buffered)if(end<tick)buffered.delete(k);
    let gamepads=[];try{gamepads=Array.from(Arcade.pads()||[]).filter(Boolean)}catch{}
    pads.clear();for(const gp of gamepads)pads.set(gp.index,gp);
    for(const gp of gamepads){
@@ -70,6 +83,7 @@ window.Coop=(()=>{
     }startHeld.set(gp.index,start);
    }
    for(const i of startHeld.keys())if(!pads.has(i))startHeld.delete(i);
+   for(const p of getPlayers())for(const a of bufferable){const k=inputKey(p.id,a),now=!!held(p,a);if(now&&!previous.get(k))queue(p.id,a);previous.set(k,now)}
   }
   function held(p,a){
    if(p.id===1&&p.pad==null&&!window.keyboardPilot){
@@ -81,20 +95,25 @@ window.Coop=(()=>{
    const b=i=>!!gp.buttons[i]?.pressed, x=gp.axes[0]||0,y=gp.axes[1]||0;
    return [x<-.35||b(14),x>.35||b(15),y<-.35||b(12),y>.35||b(13),b(2),b(1),b(0),b(3)||b(5),b(6),b(7),b(11)][a];
   }
-  function clear(){keyboard.clear();for(const gp of Arcade.pads())startHeld.set(gp.index,!!gp.buttons[9]?.pressed);for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
-  addEventListener('keydown',e=>{if(window.coopInputPaused||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();if(maps[0].includes(e.code))window.keyboardPilot=true;keyboard.add(e.code)}});
+  function trigger(p,a,ready,repeat=true){const k=inputKey(p.id,a);if(!ready)return false;const queued=buffered.has(k)&&buffered.get(k)>=tick;if(!queued&&!(repeat&&held(p,a)))return false;buffered.delete(k);return true}
+  function clear(){keyboard.clear();buffered.clear();previous.clear();for(const gp of Arcade.pads())startHeld.set(gp.index,!!gp.buttons[9]?.pressed);for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
+  addEventListener('keydown',e=>{if(window.coopInputPaused||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();if(maps[0].includes(e.code))window.keyboardPilot=true;if(!keyboard.has(e.code))for(let i=0;i<maps.length;i++){const a=maps[i].indexOf(e.code);if(a>=0)queue(i+1,a)}keyboard.add(e.code)}});
   addEventListener('keyup',e=>keyboard.delete(e.code));addEventListener('blur',clear);addEventListener('pagehide',clear);
   if(root){root.querySelector('#joinNext').onclick=()=>add();root.querySelector('#claimP1').onclick=()=>{claimP1=!claimP1;refresh();
     let n=document.getElementById('consoleNotice');if(!n){n=document.createElement('div');n.id='consoleNotice';document.body.append(n)}n.textContent=claimP1?'PRESS START ON THE PLAYER 1 CONTROLLER':'Controller assignment canceled.';n.hidden=false;setTimeout(()=>{n.hidden=true},6500)
    }}
   if(mobile){
+   const gameSurface=document.querySelector('main');
+   // Safari can scroll the whole viewport during a multi-touch press even on touch-action:none.
+   gameSurface?.addEventListener('touchmove',e=>{if(!window.coopInputPaused&&e.cancelable)e.preventDefault()},{passive:false});
+   for(const event of ['gesturestart','gesturechange','gestureend'])gameSurface?.addEventListener(event,e=>e.preventDefault(),{passive:false});
    for(const event of ['selectstart','contextmenu','dragstart'])mobile.addEventListener(event,e=>e.preventDefault());
    mobile.innerHTML='<div class="touchOptions"><span>TOUCH CONTROLS</span>'+heroes.map((h,i)=>'<button data-select="'+(i+1)+'">P'+(i+1)+' '+h.name+'</button>').join('')+'<button data-select="0">ALL</button><button id="touchJoin">JOIN +</button></div>'+heroes.map((h,i)=>{const id=i+1,button=(a,label,cls='')=>'<button class="'+cls+'" data-player="'+id+'" data-action="'+a+'">'+label+'</button>';return '<div class="touchPanel" data-panel="'+id+'"><div class="touchTitle">P'+id+' '+h.name+'</div><div class="pad"><span></span>'+button(2,'▲')+'<span></span>'+button(0,'◀')+'<span></span>'+button(1,'▶')+'<span></span>'+button(3,'▼')+'<span></span></div><div class="actions">'+button(4,'HIT','attack')+button(6,'JUMP','jump')+button(5,'PUCK','puck')+button(7,'DODGE','dodge')+button(10,'BLOCK','block')+button(8,'ZIG','special zig')+button(9,'ENERGY','special energy')+'</div></div>'}).join('');
    mobile.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{clear();all=b.dataset.select==='0';if(!all)selected=Number(b.dataset.select);refresh()});
-   mobile.querySelector('#touchJoin').onclick=()=>{const p=add();if(p){selected=p.id;all=false;refresh()}};
-   mobile.querySelectorAll('[data-action]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled||(e.pointerType==='mouse'&&e.button!==0))return;try{b.setPointerCapture(e.pointerId)}catch{}touch.set(e.pointerId,{id:Number(b.dataset.player),action:Number(b.dataset.action),button:b});b.classList.add('pressed')});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{const old=touch.get(e.pointerId);touch.delete(e.pointerId);if(old&&![...touch.values()].some(x=>x.button===old.button))old.button.classList.remove('pressed')});b.addEventListener('contextmenu',e=>e.preventDefault())});
+   mobile.querySelector('#touchJoin').onclick=()=>{const p=add();if(p){selected=p.id;all=getPlayers().length>1;refresh()}};
+   mobile.querySelectorAll('[data-action]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled||(e.pointerType==='mouse'&&e.button!==0))return;try{b.setPointerCapture(e.pointerId)}catch{}queue(Number(b.dataset.player),Number(b.dataset.action));touch.set(e.pointerId,{id:Number(b.dataset.player),action:Number(b.dataset.action),button:b});b.classList.add('pressed')});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>{const old=touch.get(e.pointerId);touch.delete(e.pointerId);if(old&&![...touch.values()].some(x=>x.button===old.button))old.button.classList.remove('pressed')});b.addEventListener('contextmenu',e=>e.preventDefault())});
   }
-  refresh();return {poll,held,refresh,clear};
+  refresh();return {poll,held,trigger,refresh,clear};
  }
  return {heroes,maps,read,write,go,url,park,takeBench,cleanBench,sprite,attach};
 })();

@@ -7,8 +7,8 @@ window.PhotonGear=(()=>{
  function remove(id){shots=shots.filter(q=>q.ownerId!==id)}
  function update(players,enemies,controls,damage,flash,audio,W){
   for(const p of players){p.zigCD=Math.max(0,(p.zigCD||0)-1);p.energyCD=Math.max(0,(p.energyCD||0)-1);if(!ready(p))continue;
-   if(p.zig&&p.zigCD===0&&controls.held(p,8)){p.zigCD=55;p.atk=12;shots.push({kind:'zig',ownerId:p.id,x:p.x+p.face*30,y:p.y,baseY:p.y,vx:p.face*12,vy:0,z:p.z>0?p.z+39:0,vz:p.z>0?3.8+(p.vz||0)*.15:0,life:105,age:0});audio(920,.15,'triangle')}
-   if(p.energy&&p.energyCD===0&&controls.held(p,9)){p.energyCD=210;p.atk=12;shots.push({kind:'energy',ownerId:p.id,x:p.x+p.face*25,y:p.y,baseY:p.y,vx:p.face*7.8,vy:0,z:42,vz:8.5,life:76,age:0});audio(425,.12,'triangle')}
+   if(controls.trigger(p,8,p.zig&&p.zigCD===0)){p.zigCD=55;p.atk=12;shots.push({kind:'zig',ownerId:p.id,x:p.x+p.face*30,y:p.y,baseY:p.y,vx:p.face*12,vy:0,z:p.z>0?p.z+39:0,vz:p.z>0?3.8+(p.vz||0)*.15:0,life:105,age:0});audio(920,.15,'triangle')}
+   if(controls.trigger(p,9,p.energy&&p.energyCD===0)){p.energyCD=210;p.atk=12;shots.push({kind:'energy',ownerId:p.id,x:p.x+p.face*25,y:p.y,baseY:p.y,vx:p.face*7.8,vy:0,z:42,vz:8.5,life:76,age:0});audio(425,.12,'triangle')}
   }
   for(const q of shots){const p=players.find(p=>p.id===q.ownerId);if(!p){q.life=0;continue}q.life--;q.age++;
    if(q.kind==='zig'){

@@ -28,6 +28,19 @@ window.Arcade=(()=>{
   const p={...map(g)};if(b){for(const k of actions)if(p[k]&&sig(p[k])===sig(b))delete p[k];p[a]=b}else delete p[a];
   profiles[key(g)]=p;return save()
  }
+ function preset(g,layout){
+  if(!['six','eight'].includes(layout))return false;
+  const count=rawButtons(g).length,rows=layout==='six'?['strike','puck','block','jump','dodge','zig']:['strike','puck','block','zig','jump','dodge','energy','start'];
+  if(count<rows.length)return false;
+  const p={};rows.forEach((a,index)=>p[a]={type:'button',index});
+  const axes=rawAxes(g);if(axes.length>=2)for(const [a,[index,sign]] of Object.entries(directions))p[a]={type:'axis',index,sign};
+  if(g.mapping==='standard'&&!g.rawButtons){for(const [a,index] of Object.entries({start:9,select:8}))if(!p[a]&&count>index)p[a]={type:'button',index};}
+  // Linux bridges and generic USB encoders may have unusual auxiliary buttons.
+  // Preserve previous explicitly assigned directions/auxiliary buttons if they do not collide.
+  const existing=map(g);
+  for(const a of ['left','right','up','down','start','select','energy'])if(existing[a]&&!Object.values(p).some(b=>sig(b)===sig(existing[a]))&&!rows.includes(a))p[a]=existing[a];
+  profiles[key(g)]=p;return save()
+ }
  function reset(g){delete profiles[key(g)];return save()}
  function mapped(g,a){
   const p=map(g),v=p[a],rb=rawButtons(g),ra=rawAxes(g);
@@ -78,5 +91,5 @@ window.Arcade=(()=>{
  }
  function sound(fallback=true){try{const v=localStorage.getItem('10k.sound');return v===null?fallback:v==='1'}catch{return fallback}}
  function setSound(on){try{localStorage.setItem('10k.sound',on?'1':'0')}catch{}}
- return{pads,rawPads,edge,actions,assign,reset,describe,key,capture,cancelCapture,isCapturing:()=>capturing,sound,setSound}
+ return{pads,rawPads,edge,actions,assign,preset,reset,describe,key,capture,cancelCapture,isCapturing:()=>capturing,sound,setSound}
 })();

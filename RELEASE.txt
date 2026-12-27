@@ -1,3 +1,51 @@
+10K HOURS | Demo 1.6.1: Arcade Responsiveness Update
+
+Sammy & Jeyson playtest feedback: the mobile screen moved during gameplay,
+players wanted faster movement and response, and asked about arcade fight sticks.
+
+WHAT CHANGED
+* Locked mobile gameplay and locker room to the visible viewport. The canvas
+  reserves space for the controls rather than pushing them below the screen.
+  Pause, maps and shop menus retain their own scrollable areas.
+* Touch controls use compact fixed rows, prevent gameplay swipe/pinch and text
+  selection, and show both players when a second touch player joins.
+  ALL or individual player selection continues to support up to four players.
+* Replaced the previous frame threshold with an elapsed-time accumulator.
+  Simulation runs at 60 Hz on nominal 60/120 Hz displays with bounded catch-up.
+  Pause does not accumulate simulation time.
+* Base walking speed 2.75 -> 3.16 pixels per simulation tick (about 15%),
+  dash speed 7.2 -> 8.0, faster movement animations and shorter strike/puck
+  cooldowns. Difficulty is otherwise unchanged; actual pace may differ on
+  displays that previously lost simulation ticks.
+* Eight-tick input buffer for attacks, jumps, dashes and equipment specials.
+  A quick press near the end of a cooldown can execute once ready.
+* Smoothed co-op camera tracking with bounds that keep living teammates visible.
+  Removed repositioning caused solely by camera movement.
+* Six and eight button arcade fight stick layouts in Settings > Controller Mapping.
+  Presets use physical button indices; USB encoders differ. Remap movement,
+  Start, Pause and special actions as necessary. Six buttons cannot expose
+  every combat action simultaneously; use an extra button or keyboard.
+* Locker room counter now correctly says seven floors.
+* RetroPie installer now copies manifest, icons and ranking/sprite data too.
+* Existing saves, hero profiles, ranking fallback and seven-floor progression
+  continue to use the existing storage keys. Offline cache version is 1.6.1.
+
+INSTALL
+Upload the complete ZIP contents over the previous game files at the repository
+root. Keep the hidden .github folder. Close old game tabs/PWA windows and relaunch
+to activate the new cache. Export your saves before clearing any site data.
+
+VALIDATION
+Automated VM tests passed for all seven levels: buffered strikes, puck attacks,
+quick jumps, walking speed, pause timing, 60/120 Hz clock, cooperative camera,
+six/eight button preset mapping. Previous defense, pause, controller capture,
+Worlds, pro shop and news transition tests passed. Simulated PWA offline
+navigation and all page asset precaching passed. The local Chromium executable
+was unavailable, so actual mobile layout, multi-touch, iOS Safari, physical fight
+sticks and human difficulty balancing still require playtesting. No new content
+or music was added.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.6.0: World Championship
 
 THE SEVEN FLOOR CAMPAIGN IS PLAYABLE

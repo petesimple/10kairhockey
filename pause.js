@@ -47,6 +47,8 @@ window.GamePause=(()=>{
    else{
     card.append(text((gp.name||gp.id)+'  •  DEVICE '+(selectedPad+1)+' OF '+devices.length,'#8eece2'));
     if(devices.length>1)card.append(choice('NEXT CONTROLLER',()=>{selectedPad=(selectedPad+1)%devices.length;render()}));
+    card.append(text('Arcade stick presets use physical button indexes. Adjust directions, Start and Pause if your encoder uses a different layout. Six-button: Hit, Puck, Block / Jump, Dodge, Zig. Eight-button: Hit, Puck, Block, Zig / Jump, Dodge, Energy, Start.'));
+    for(const [layout,label] of [['six','6 BUTTON FIGHT STICK'],['eight','8 BUTTON FIGHT STICK']]){const b=choice(label,()=>{const ok=Arcade.preset(gp,layout);message=ok?'Fight stick preset saved. Test and remap auxiliary buttons.':'Preset unavailable: needs more buttons or local storage.';render()});b.disabled=(gp.rawButtons||gp.buttons||[]).length<(layout==='six'?6:8);card.append(b)}
     const grid=elem('div');grid.style.cssText='display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 10px';
     for(const a of Arcade.actions){
      const b=choice(actionNames[a]+': '+Arcade.describe(gp,a),()=>{
