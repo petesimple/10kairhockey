@@ -37,7 +37,7 @@ window.Coop=(()=>{
   const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared),bench:cleanBench(bench,players)};
   write(data);location.href=url(target,data)
  }
- function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.6.2'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
+ function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.6.3'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
   for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade);q.set('z'+p.id,p.zig?'1':'0');q.set('en'+p.id,p.energy?'1':'0');q.set('gold'+p.id,p.golden?'1':'0');q.set('cream'+p.id,p.creamy?'1':'0');q.set('fam'+p.id,p.familiar||'')}
   return target+'?'+q.toString();
  }
@@ -49,16 +49,6 @@ window.Coop=(()=>{
   const bufferable=[4,5,6,7,8,9];const inputKey=(id,a)=>id+":"+a;
   function queue(id,a){if(bufferable.includes(a))buffered.set(inputKey(id,a),tick+8)}
   const root=document.getElementById('coopControls');const mobile=document.getElementById('touchControls');
-  // Size the locker-room artwork exactly to remaining space so its exit hit regions stay aligned.
-  function fitRoom(){
-   const room=document.getElementById('room'),stage=room?.querySelector('.stage');
-   if(!stage||!mobile||typeof matchMedia!=='function')return;
-   if(!matchMedia('(pointer:coarse),(max-width:800px)').matches){stage.style.removeProperty('width');stage.style.removeProperty('height');stage.style.removeProperty('max-height');return}
-   const available=room.clientHeight-mobile.offsetHeight-4, width=Math.max(1,Math.min(room.clientWidth,available*16/9));
-   stage.style.width=width+'px';stage.style.height=width*9/16+'px';stage.style.maxHeight='none';
-  }
-  if(typeof ResizeObserver!=='undefined'&&mobile){const observer=new ResizeObserver(fitRoom);observer.observe(mobile);if(document.getElementById('room'))observer.observe(document.getElementById('room'))}
-  addEventListener('resize',fitRoom);
   const player=id=>getPlayers().find(p=>p.id===id);
   function next(pad=null){const parked=getBench().filter(p=>!player(p.id));return parked.find(p=>pad&&p.pad===pad.index&&(!p.padId||p.padId===pad.id))?.id||parked[0]?.id||[1,2,3,4].find(i=>!player(i))}
   function add(id=next(),pad=null){if(!id||!canJoin())return null;let p=player(id)||join(id);if(p&&pad){p.pad=pad.index;p.padId=pad.id||''}refresh();return p}
@@ -68,7 +58,7 @@ window.Coop=(()=>{
    root.querySelector('#joinNext').disabled=list.length>=4||!canJoin();
    root.querySelector('#claimP1').textContent=claimP1?'Press START on P1 controller':'Assign P1 controller';
    if(mobile){mobile.dataset.all=String(all);mobile.dataset.count=String(list.length);mobile.querySelectorAll('[data-select]').forEach(b=>{let id=Number(b.dataset.select);b.hidden=id>0&&!player(id);if(id>0&&player(id))b.textContent='P'+id+' '+player(id).name;b.classList.toggle('selected',id===selected&&!all||id===0&&all)});mobile.querySelectorAll('.touchPanel').forEach(p=>{let id=Number(p.dataset.panel);p.hidden=!player(id)||(!all&&selected!==id);const title=p.querySelector('.touchTitle');if(title&&player(id))title.textContent='P'+id+' '+player(id).name;p.querySelectorAll('.special').forEach(b=>{const enabled=Number(b.dataset.action)===8?player(id)?.zig:player(id)?.energy;b.disabled=!enabled;b.title=enabled?'Special attack ready':'Collect equipment in Photon Blitz'})});}
-   onUpdate?.();fitRoom();
+   onUpdate?.();window.MobileLayout?.update();
   }
   function poll(){
    tick++;for(const [k,end] of buffered)if(end<tick)buffered.delete(k);
@@ -99,7 +89,7 @@ window.Coop=(()=>{
   function trigger(p,a,ready,repeat=true){const k=inputKey(p.id,a);if(!ready)return false;const queued=buffered.has(k)&&buffered.get(k)>=tick;if(!queued&&!(repeat&&held(p,a)))return false;buffered.delete(k);return true}
   function clear(){keyboard.clear();buffered.clear();previous.clear();for(const gp of Arcade.pads())startHeld.set(gp.index,!!gp.buttons[9]?.pressed);for(const [id,x] of touch){x.button.classList.remove('pressed');touch.delete(id)}}
   addEventListener('keydown',e=>{if(window.coopInputPaused||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();add();return}if(maps.some(m=>m.includes(e.code))){e.preventDefault();if(maps[0].includes(e.code))window.keyboardPilot=true;if(!keyboard.has(e.code))for(let i=0;i<maps.length;i++){const a=maps[i].indexOf(e.code);if(a>=0)queue(i+1,a)}keyboard.add(e.code)}});
-  addEventListener('keyup',e=>keyboard.delete(e.code));addEventListener('blur',clear);addEventListener('pagehide',clear);
+  addEventListener('keyup',e=>keyboard.delete(e.code));addEventListener('blur',clear);addEventListener('pagehide',clear);addEventListener('orientationchange',clear);document.addEventListener?.('visibilitychange',()=>{if(document.hidden)clear()});
   if(root){root.querySelector('#joinNext').onclick=()=>add();root.querySelector('#claimP1').onclick=()=>{claimP1=!claimP1;refresh();
     let n=document.getElementById('consoleNotice');if(!n){n=document.createElement('div');n.id='consoleNotice';document.body.append(n)}n.textContent=claimP1?'PRESS START ON THE PLAYER 1 CONTROLLER':'Controller assignment canceled.';n.hidden=false;setTimeout(()=>{n.hidden=true},6500)
    }}

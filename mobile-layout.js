@@ -1,0 +1,62 @@
+/* Explicit viewport geometry; never measure a flex child to size its parent. */
+(function(root){
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+ function calculate(width,height,count=1,all=false,room=false,safe={}){
+  const l=Math.ceil(safe.left||0),r=Math.ceil(safe.right||0),t=Math.ceil(safe.top||0),b=Math.ceil(safe.bottom||0);
+  const w=Math.max(1,Math.floor(width)-l-r),h=Math.max(1,Math.floor(height)-t-b);
+  const n=all?clamp(Number(count)||1,1,4):1;
+  const cols=n>1&&(w>=500||(n>=3&&h<520&&w>=300))?2:1,rows=Math.ceil(n/cols);
+  const pad=5,gap=4,innerGap=3,title=13,options=32,top=36,bottom=4;
+  // Single selected player in landscape: thumb controls flank the canvas.
+  if(n===1&&w>=600&&h<w*.68){
+   const key=clamp(Math.floor(Math.min(52,w*.064,(h-top-bottom-options-2*pad-gap-2*innerGap)/3)),24,52);
+   const flank=3*key+2*innerGap;
+   const dockY=top,dockH=h-top-bottom,panel=dockH-options-2*pad-gap;
+   const gameSpace=panel-4;
+   const gameW=Math.min(w-2*(flank+pad+6),Math.floor(gameSpace*16/9));
+   const gameH=gameW*9/16;
+   return {width:w,height:h,left:l,top:t,cols:1,rows:1,key,pad,gap,innerGap,title,options,panel,dockH,dockY,gameW,gameH,gameX:(w-gameW)/2,gameY:top+pad+(panel-gameH)/2,side:1,flank};
+  }
+  const panelW=(w-2*pad-gap*(cols-1))/cols;
+  const minGame=Math.min(w*9/16,Math.max(70,h*.30));
+  const fixed=2*pad+options+rows*gap+rows*(title+innerGap+innerGap*2);
+  const maxHeightKey=Math.floor((h-top-bottom-6-minGame-fixed)/(3*rows));
+  const maxWidthKey=Math.floor((panelW-(room?20:20))/(room?4:6));
+  const key=clamp(Math.min(maxHeightKey,maxWidthKey),Math.min(16,Math.max(8,maxHeightKey)),52);
+  const panel=title+innerGap+3*key+2*innerGap;
+  const dockH=2*pad+options+rows*gap+rows*panel;
+  const dockY=h-bottom-dockH;
+  const gameSpace=Math.max(1,dockY-top-6);
+  const gameW=Math.min(w,Math.floor(gameSpace*16/9));
+  const gameH=gameW*9/16;
+  return {width:w,height:h,left:l,top:t,cols,rows,key,pad,gap,innerGap,title,options,panel,dockH,dockY,gameW,gameH,gameX:(w-gameW)/2,gameY:top+(gameSpace-gameH)/2,side:0};
+ }
+ let surface,dock,media,probe,frame=0;
+ function layout(){
+  frame=0;if(!surface||!dock)return;
+  const html=document.documentElement;
+  const mobile=media.matches;
+  html.classList.toggle('mobile-arcade',mobile);
+  if(!mobile)return;
+  const vv=root.visualViewport;
+  const style=root.getComputedStyle(probe);
+  const safe={left:parseFloat(style.paddingLeft)||0,right:parseFloat(style.paddingRight)||0,top:parseFloat(style.paddingTop)||0,bottom:parseFloat(style.paddingBottom)||0};
+  const a=calculate(vv?.width||root.innerWidth,vv?.height||root.innerHeight,Number(dock.dataset.count),dock.dataset.all==='true',surface.id==='room',safe);
+  surface.classList.toggle("mobile-side-controls",!!a.side);
+  for(const [k,v] of Object.entries(a))surface.style.setProperty('--ml-'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),['cols','rows'].includes(k)?String(v):v+'px');
+ }
+ function schedule(){if(!frame)frame=root.requestAnimationFrame(layout)}
+ function mount(){
+  if(surface||typeof root.matchMedia!=='function'||typeof root.getComputedStyle!=='function')return;
+  surface=document.querySelector('main');dock=document.getElementById('touchControls');
+  if(!surface||!dock){surface=null;return}
+  media=root.matchMedia('(pointer:coarse),(max-width:800px)');
+  probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.append(probe);
+  root.addEventListener('resize',schedule);root.addEventListener('orientationchange',schedule);
+  root.visualViewport?.addEventListener('resize',schedule);root.visualViewport?.addEventListener('scroll',schedule);
+  if(media.addEventListener)media.addEventListener('change',schedule);else media.addListener?.(schedule);
+  layout();
+ }
+ function update(){if(!surface)mount();else layout()}
+ root.MobileLayout={calculate,mount,update};
+})(typeof window!=='undefined'?window:globalThis);

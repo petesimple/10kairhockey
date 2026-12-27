@@ -1,3 +1,36 @@
+10K HOURS | Demo 1.6.3: Mobile Controls Hotfix
+
+Sammy & Jeyson reported the touch controls collapsing into a thin clipped
+strip below the locker room artwork in Safari and Messenger on iPhone.
+The root cause was competing flex sizes, implicit grid tracks, percentage
+button heights and a resize observer feeding changing dock height back into
+the game stage.
+
+The locker room and all seven combat levels now use the same explicit layout.
+- The visible viewport (including browser chrome changes) sets the layout.
+- Portrait separates the native 16:9 canvas from the fixed-height touch dock.
+- Landscape with one selected player places controls beside the canvas.
+- Joining/leaving or selecting ALL recalculates the number of grid panels.
+- Safe-area padding, multitouch, pointer cancellation, rotation and hidden
+  tab input cleanup are supported. Pause/settings still scroll independently.
+- The locker room shows only movement and Jump; combat retains all attacks.
+- Desktop/controller controls are unchanged. Use a single selected touch
+  player or controllers when four players are crowded on small phones.
+
+INSTALL: Replace the repository root contents with this build, including
+mobile-layout.css, mobile-layout.js, and the existing music and icons folders.
+The offline cache and RetroPie installer include the new layout files.
+Close all existing game tabs and reopen after GitHub Pages finishes deploying.
+Existing save storage keys are unchanged. Do not delete saved game data.
+
+TESTING: 352 viewport geometry cases (portrait, landscape, safe-area variants,
+one to four players, ALL/single). All eight gameplay page integrations,
+all seven level combat/movement/pause regression tests, music settings,
+state event and pro shop handoff, and PWA precache/offline simulation passed.
+Physical iPhone Safari and Messenger rendering/touch testing remain pending.
+No live deployment performed.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.6.2: The Temporary Soundtrack Update
 
 Seven original instrumental 16-bit game themes are now included:
