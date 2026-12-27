@@ -1,3 +1,53 @@
+10K HOURS | Demo 1.6.2: The Temporary Soundtrack Update
+
+Seven original instrumental 16-bit game themes are now included:
+1. Clubhouse Courtship (of the Puck) -- retro clubhouse funk
+2. Scuba in the Soda Fountain -- underwater surf disco
+3. Puck Around the Prairie -- western bowling alley gallop
+4. The Spudfather's Campaign March -- pompous potato brass
+5. Blitz, Please -- neon electro breakbeats
+6. State of Emergency (Bring Mallets) -- tournament fanfare
+7. Ten Thousand Hours Later -- championship arcade rock
+
+Each floor loads and repeats its own MP3 from music/. The tracks were
+trimmed near phrase boundaries, blended at the seam and level matched.
+The seven audio files add about 2.8 MB. The menu, stores and cutscenes
+do not play new background music (including Channel 10K News).
+
+NEW AUDIO SETTINGS
+Pause > Settings, or the locker room settings locker:
+MUSIC 0–100%, SOUND EFFECTS 0–100%, independent 10% steps.
+Defaults: Music 45%, effects 100%. Set either to 0 to mute.
+Preferences persist on this device through all seven levels and pages.
+Existing SFX mute is respected. A short test cue plays when changing FX.
+Music is ducked while paused and audio suspends in a hidden tab.
+Click/tap Enable Audio when your browser requires a user gesture.
+Physical controller-only audio unlock varies by browser policy.
+
+FUTURE COMPOSERS
+The tracks are temporary original generated instrumentals. Musicians may
+replace their respective MP3 files, using the same filenames. See music/README.md.
+The game uses decoded Web Audio loops and independent mixer gain buses.
+All existing saves, gameplay, artwork and ranking systems are retained.
+
+INSTALL
+Upload the ZIP contents to the GitHub Pages root, including the music
+folder and hidden .github folder. SW cache is updated to 1.6.2 and
+includes the music assets for offline gameplay. RetroPie installer
+copies the music folder too. Close old game tabs and relaunch after
+deployment; preserve saved games.
+
+TESTING
+All seven valid compressed audio files decode; duration, peak and RMS
+checked. Automated tests passed for track routing on all seven levels,
+independent mixer controls, zero-volume mute, persistence between pages,
+pause ducking, visibility suspension, page cleanup, prior responsiveness,
+Worlds progression and pro shop/news handoffs. PWA precache and simulated
+offline navigation passed. Actual device playback, browser autoplay,
+musical listening/seam review and physical controller testing remain pending.
+No live deployment performed.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.6.1: Arcade Responsiveness Update
 
 Sammy & Jeyson playtest feedback: the mobile screen moved during gameplay,

@@ -23,9 +23,19 @@ window.GamePause=(()=>{
   function renderSettings(){
    title('⚙ SETTINGS');
    card.append(choice('CONTROLLER MAPPING',()=>nav('controller'),true));
-   card.append(choice('SOUND EFFECTS: '+(Arcade.sound(!exists('sound')||!el('sound').textContent.endsWith('Off'))?'ON':'OFF'),()=>{
-    if(exists('sound'))el('sound').click();else Arcade.setSound(!Arcade.sound());render()
-   }));
+   if(window.GameAudio){
+    card.append(text('♪ AUDIO MIXER'+(GameAudio.title()?'  •  '+GameAudio.title():''),'#8eece2'));
+    for(const [key,label] of [['music','MUSIC'],['fx','SOUND EFFECTS']]){
+     const row=elem('div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:0 8px;grid-column:1/-1';
+     const value=text(label+'  '+GameAudio.volume(key)+'%','#ffe28b');
+     value.setAttribute('aria-live','polite');value.style.margin='4px 0';
+     const meter=elem('div');meter.style.cssText='grid-column:1/-1;height:8px;background:#0d0a1a;border:1px solid #6d608d;margin-bottom:4px';
+     const fill=elem('div');fill.style.cssText='height:100%;background:#63d5ef;width:'+GameAudio.volume(key)+'%';meter.append(fill);
+     const set=v=>{GameAudio.setVolume(key,v);value.textContent=label+'  '+GameAudio.volume(key)+'%';fill.style.width=GameAudio.volume(key)+'%';if(key==='fx')GameAudio.fx(550,.09,'triangle',.045)};
+     row.append(value,meter,choice('− '+label,()=>set(GameAudio.volume(key)-10)),choice('+ '+label,()=>set(GameAudio.volume(key)+10)));card.append(row);
+    }
+    card.append(text('Volume is saved on this device. Set either to 0% to mute. Music is quieter during pause. If required by your browser, tap Enable Audio.'))
+   }
    card.append(choice(document.fullscreenElement?'EXIT FULL SCREEN':'FULL SCREEN',()=>{
     try{const op=document.fullscreenElement?document.exitFullscreen?.():document.documentElement?.requestFullscreen?.();if(!op){message='Use the browser full-screen shortcut or kiosk mode.';render()}else Promise.resolve(op).then(render,()=>{message='Full screen unavailable. Use browser full screen.';render()})}catch{message='Full screen unavailable.';render()}
    }));
@@ -91,8 +101,8 @@ window.GamePause=(()=>{
    if(message)card.append(text(message,'#ffe28b'));
    buttons[0]?.focus();
   }
-  function open(){if(opened||!canOpen())return;opened=true;screen='main';confirmation=null;message='';previous=document.activeElement;oldInert=!!main?.inert;oldOverflow=document.body.style.overflow;oldInput=!!window.coopInputPaused;window.coopInputPaused=true;if(main)main.inert=true;document.body.style.overflow='hidden';onPause();overlay.hidden=false;overlay.style.display='grid';render()}
-  function close(){if(!opened||suspended)return;opened=false;Arcade.cancelCapture();consumed=true;overlay.hidden=true;overlay.style.display='none';if(main)main.inert=oldInert;document.body.style.overflow=oldOverflow;window.coopInputPaused=oldInput;onResume();previous?.focus?.({preventScroll:true});requestAnimationFrame(()=>{consumed=false})}
+  function open(){if(opened||!canOpen())return;opened=true;screen='main';confirmation=null;message='';previous=document.activeElement;oldInert=!!main?.inert;oldOverflow=document.body.style.overflow;oldInput=!!window.coopInputPaused;window.coopInputPaused=true;if(main)main.inert=true;document.body.style.overflow='hidden';onPause();window.GameAudio?.setPaused(true);overlay.hidden=false;overlay.style.display='grid';render()}
+  function close(){if(!opened||suspended)return;opened=false;Arcade.cancelCapture();consumed=true;overlay.hidden=true;overlay.style.display='none';if(main)main.inert=oldInert;document.body.style.overflow=oldOverflow;window.coopInputPaused=oldInput;onResume();window.GameAudio?.setPaused(false);previous?.focus?.({preventScroll:true});requestAnimationFrame(()=>{consumed=false})}
   function suspend(){if(!opened)return;suspended=true;overlay.hidden=true;overlay.style.display='none'}
   function restore(){if(!opened)return;suspended=false;overlay.hidden=false;overlay.style.display='grid';render()}
   function toggle(){if(suspended)return;if(opened)close();else open()}

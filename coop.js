@@ -37,7 +37,7 @@ window.Coop=(()=>{
   const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared),bench:cleanBench(bench,players)};
   write(data);location.href=url(target,data)
  }
- function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.6.1'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
+ function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.6.2'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
   for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade);q.set('z'+p.id,p.zig?'1':'0');q.set('en'+p.id,p.energy?'1':'0');q.set('gold'+p.id,p.golden?'1':'0');q.set('cream'+p.id,p.creamy?'1':'0');q.set('fam'+p.id,p.familiar||'')}
   return target+'?'+q.toString();
  }
@@ -74,6 +74,7 @@ window.Coop=(()=>{
    tick++;for(const [k,end] of buffered)if(end<tick)buffered.delete(k);
    let gamepads=[];try{gamepads=Array.from(Arcade.pads()||[]).filter(Boolean)}catch{}
    pads.clear();for(const gp of gamepads)pads.set(gp.index,gp);
+   if(gamepads.some(g=>g.buttons.some(b=>b.pressed)))window.GameAudio?.wake();
    for(const gp of gamepads){
     const start=!!gp.buttons[9]?.pressed;const previous=startHeld.get(gp.index)||false;
     if(start&&!previous){
