@@ -1,9 +1,9 @@
 /* 10K HOURS: versioned local saves and portable JSON save files. */
 (() => {
- const LOCAL='tenkhours_save_v1',PENDING='tenkhours_restore_v1',FORMAT='10K HOURS SAVE',VERSION=1;
+ const LOCAL=GameTest.key('tenkhours_save_v1'),PENDING=GameTest.key('tenkhours_restore_v1'),FORMAT='10K HOURS SAVE',VERSION=1;
  const levels=['','7•6 Clubhouse','Super Rad Bar & Games','Chicago Bowling Alley','Idaho Potato State Games','Photon Blitz','State Event','World Championship'];
  const files=['','LVL1.html','LVL2.html','LVL3.html','LVL4.html','LVL5.html','LVL6.html','LVL7.html'];
- const PROFILE='tenkhours_characters_v1',defaults=['Barb','Pat','Niki','Jeorgia'];
+ const PROFILE=GameTest.key('tenkhours_characters_v1'),defaults=['Barb','Pat','Niki','Jeorgia'];
  const cleanName=(name,id)=>typeof name==='string'&&name.trim()?Array.from(name.trim().replace(/[\x00-\x1f\x7f]/g,'')).slice(0,12).join('')||defaults[id-1]:defaults[id-1];
  const profileId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v)?v:'';
  const clears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3,4,5,6,7].includes(n)))].sort():[];
@@ -28,10 +28,11 @@
  function drop(d){check(record(d)&&['mallet','heart','coin','sack','zig','energy'].includes(d.kind),'Invalid collectible.');return{x:n(d.x,0,-500,3500),y:n(d.y,410,0,540),kind:d.kind,value:Math.floor(n(d.value,1,1,30)),life:n(d.life,1,1,10000000),bob:n(d.bob,0,0,7)}}
  function arr(a,max,fn){check(Array.isArray(a)&&a.length<=max,'Invalid saved object list.');return a.map(fn)}
  function validate(v){
+  check(!v?.qa||GameTest.active,'Test-mode saves cannot be loaded in normal mode.');
   check(record(v)&&v.format===FORMAT&&v.version===VERSION,'Not a supported 10K HOURS save file.');
   check(Number.isInteger(v.level)&&v.level>=1&&v.level<=7,'This floor is not available in this demo.');
   check(record(v.checkpoint),'Missing checkpoint.');
-  const cp={version:2,nextLevel:v.level,players:party(v.checkpoint.players),hours:n(v.checkpoint.hours,124),cleared:clears(v.checkpoint.cleared)};
+  const cp={version:2,nextLevel:v.level,players:party(v.checkpoint.players),hours:n(v.checkpoint.hours,124),cleared:GameTest.clears(clears(v.checkpoint.cleared))};
   if(v.level===4)check(qualified(cp.cleared),'Clear Levels 1–3 to unlock Idaho.');
   if(v.level===5)check(photonQualified(cp.cleared),'Clear Levels 1–4 to unlock Photon Blitz.');
   if(v.level===6)check(stateQualified(cp.cleared),'Clear Levels 1–5 to unlock the State Event.');
@@ -59,7 +60,7 @@
   cp.bench=[];if(Array.isArray(v.checkpoint.bench))for(const p of v.checkpoint.bench.slice(0,4)){const x=player(p);if(!activeIds.includes(x.id)&&!cp.bench.some(b=>b.id===x.id))cp.bench.push(x)}
   if(scene?.win)cp.cleared=clears([...cp.cleared,v.level]);
   const shop=v.level===3&&scene?.win&&record(v.shop)?{finished:flag(v.shop.finished),items:[1,2,3,4].map(id=>({id})).map(p=>Array.isArray(v.shop.items?.[p.id-1])?[...new Set(v.shop.items[p.id-1].filter(i=>[0,1,2].includes(i)))]:[])}:null;
-  return{shop,news:v.level===6&&!scene&&v.news===true,proShop:v.level===6&&scene?.win&&v.proShop===true,format:FORMAT,version:VERSION,level:v.level,savedAt:typeof v.savedAt==='string'&&Number.isFinite(Date.parse(v.savedAt))?v.savedAt:new Date().toISOString(),checkpoint:cp,scene};
+  return{...(GameTest.active?{qa:true}:{}),shop,news:v.level===6&&!scene&&v.news===true,proShop:v.level===6&&scene?.win&&v.proShop===true,format:FORMAT,version:VERSION,level:v.level,savedAt:typeof v.savedAt==='string'&&Number.isFinite(Date.parse(v.savedAt))?v.savedAt:new Date().toISOString(),checkpoint:cp,scene};
  }
  function make(level,checkpoint,scene=null){return validate({format:FORMAT,version:VERSION,level,savedAt:new Date().toISOString(),checkpoint,scene})}
  function local(){try{const raw=localStorage.getItem(LOCAL);return raw?validate(JSON.parse(raw)):null}catch{return null}}
@@ -68,26 +69,26 @@
  function saveCharacters(players){const all=profiles();for(const p of players){const x=player(p);if(!x.profileId)continue;const i=all.findIndex(a=>a.profileId===x.profileId);if(i>=0)all[i]=x;else all.push(x)}localStorage.setItem(PROFILE,JSON.stringify(all));return all}
  function store(data){const v=validate(data);localStorage.setItem(LOCAL,JSON.stringify(v));try{saveCharacters([...v.checkpoint.bench,...(v.scene?.players||v.checkpoint.players)])}catch{}return v}
  function checkpoint(level,players,hours,cleared=[],bench=[]){return store(make(level,{players,hours,cleared,bench}))}
- function fresh(level){return make(level,{players:[newCharacter(1)],hours:124,cleared:[]})}
- function clearRun(){for(const k of ['tenkhours_run_v1','tenkhours_run_v2',PENDING])try{sessionStorage.removeItem(k)}catch{}}
+ function fresh(level){return make(level,{players:[GameTest.active?GameTest.player():newCharacter(1)],hours:124,cleared:GameTest.clears()})}
+ function clearRun(){for(const k of [GameTest.key('tenkhours_run_v1'),GameTest.key('tenkhours_run_v2'),PENDING])try{sessionStorage.removeItem(k)}catch{}}
  function launch(data){
   const v=validate(data);sessionStorage.setItem(PENDING,JSON.stringify(v));
-  for(const k of ['tenkhours_run_v1','tenkhours_run_v2'])try{sessionStorage.removeItem(k)}catch{}
-  return (v.news?'transition5-6.html':v.proShop?'transition6-7.html':v.shop?'transition3-4.html':files[v.level])+'?resume=1&v=1.6.4';
+  for(const k of [GameTest.key('tenkhours_run_v1'),GameTest.key('tenkhours_run_v2')])try{sessionStorage.removeItem(k)}catch{}
+  return GameTest.link((v.news?'transition5-6.html':v.proShop?'transition6-7.html':v.shop?'transition3-4.html':files[v.level])+'?resume=1&v=1.6.5');
  }
  function take(level){const q=new URLSearchParams(location.search);if(!q.has('resume'))return null;let v=null;try{const p=sessionStorage.getItem(PENDING);v=p?validate(JSON.parse(p)):null;sessionStorage.removeItem(PENDING)}catch{}if(!v)v=local();return v?.level===level?v:null}
  async function importFile(file){check(file&&file.size<=500000,'Choose a 10K HOURS JSON save file (under 500 KB).');let data;try{data=JSON.parse(await file.text())}catch{throw Error('This is not a readable JSON save file.')}return validate(data)}
- function download(data){const v=validate(data),url=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='10K-HOURS-L'+v.level+'-'+v.savedAt.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ function download(data){const v=validate(data),url=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=(GameTest.active?'10K-HOURS-QA-L':'10K-HOURS-L')+v.level+'-'+v.savedAt.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  function summary(data){const p=data.scene?.players||data.checkpoint.players,h=data.checkpoint.hours+Math.floor((data.scene?.t||0)/20);return{floor:levels[data.level],players:p.length,score:p.reduce((sum,x)=>sum+x.score,0),hours:h,coins:p.reduce((s,x)=>s+x.coins,0),mode:data.news?'State Event news break':data.proShop?'Worlds pro shop':data.shop?'Stairway shop':data.scene?'Mid-level save':'Floor checkpoint',date:new Date(data.savedAt).toLocaleString()}}
  function mount({initial=false,save,onPause=()=>{},onResume=()=>{},getPlayers,getBench,leave,rejoin}){
   const saveButton=document.getElementById('saveGame'),status=document.getElementById('saveStatus');
   const overlay=document.createElement('div');overlay.id='startOverlay';overlay.hidden=true;overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#110b24;display:none';
   const frame=document.createElement('iframe');frame.title='10K HOURS main menu';frame.allow='gamepad';frame.style.cssText='border:0;display:block;width:100%;height:100%';overlay.append(frame);document.body.append(overlay);
   let advanced=false;
-  function openAdvanced(){advanced=true;pause.suspend();overlay.hidden=false;overlay.style.display='block';frame.src='Start.html?overlay=1&active=1&v=1.6.4';frame.focus()}
+  function openAdvanced(){advanced=true;pause.suspend();overlay.hidden=false;overlay.style.display='block';frame.src=GameTest.link('Start.html?overlay=1&active=1&v=1.6.5');frame.focus()}
   function closeAdvanced(){advanced=false;overlay.hidden=true;overlay.style.display='none';frame.src='about:blank';pause.restore();pause.close()}
   function performSave(){try{save();if(status)status.textContent='GAME SAVED LOCALLY';return 'GAME SAVED LOCALLY'}catch(e){const msg='Save failed: '+(e.message||'Browser storage unavailable.');if(status)status.textContent=msg;return msg}}
-  function returnLocker(map=false){save();location.href='index.html?team=1&v=1.6.4'+(map?'&map=1':'')}
+  function returnLocker(map=false){save();location.href=GameTest.link('index.html?team=1&v=1.6.5'+(map?'&map=1':''))}
   const pause=GamePause.mount({getPlayers,getBench,leave,rejoin,save,exit:returnLocker,more:openAdvanced,onPause,onResume});
   if(saveButton)saveButton.onclick=performSave;
   addEventListener('message',e=>{
@@ -96,7 +97,7 @@
    if(action==='resume')closeAdvanced();
    if(action==='save')frame.contentWindow.postMessage({type:'10k-save-result',message:performSave()},location.origin==='null'?'*':location.origin);
    if(action==='locker'){try{returnLocker(e.data.map)}catch(e){frame.contentWindow.postMessage({type:'10k-save-result',message:'Save failed: '+e.message},location.origin==='null'?'*':location.origin)}}
-   if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|LVL4|LVL5|LVL6|LVL7|transition3-4|transition5-6|transition6-7)\.html\?resume=1(?:&v=1\.6\.[01234])?|index\.html(?:\?map=1)?)$/.test(e.data.url))location.href=e.data.url;
+   if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|LVL4|LVL5|LVL6|LVL7|transition3-4|transition5-6|transition6-7)\.html\?resume=1(?:&v=1\.6\.[012345])?|index\.html(?:\?map=1)?)$/.test(String(e.data.url).replace(/&test=invincibleairhockeytest101$|\?test=invincibleairhockeytest101$/,'')))location.href=GameTest.link(e.data.url);
   });
   if(initial)pause.open();return pause;
  }

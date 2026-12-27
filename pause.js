@@ -22,6 +22,7 @@ window.GamePause=(()=>{
   const actionNames={left:'MOVE LEFT',right:'MOVE RIGHT',up:'MOVE UP',down:'MOVE DOWN',strike:'HIT / MALLET',puck:'SHOOT PUCK',jump:'JUMP / MENU CONFIRM',dodge:'DODGE',zig:'ZIG ZAG PUCK',energy:'ENERGY GRENADE',block:'BLOCK / PARRY',start:'START / JOIN',select:'SELECT / PAUSE'};
   function renderSettings(){
    title('⚙ SETTINGS');
+   if(window.GameTest?.active){card.append(text('QA MODE • TEST SAVES ONLY','#ffe28b'),choice('TEST MALLET: '+GameTest.mallet(),()=>{GameTest.cycle('mallet');getPlayers().forEach(GameTest.equip);render()}),choice('TEST FAMILIAR: '+GameTest.familiar(),()=>{GameTest.cycle('familiar');getPlayers().forEach(GameTest.equip);render()}));}
    card.append(choice('CONTROLLER MAPPING',()=>nav('controller'),true));
    if(window.MobileLayout){card.append(text('TOUCH CONTROL LAYOUT','#8eece2'),choice('TOUCH: '+(MobileLayout.mode()==='split'?'CLASSIC SPLIT':'COMPACT DOCK'),()=>{MobileLayout.setMode(MobileLayout.mode()==='split'?'dock':'split');render()}));}
    if(window.GameAudio){

@@ -10,9 +10,9 @@
   if(!data)return;
   players=(data.scene?.players||data.checkpoint.players).map((p,i)=>pos({...p,profileId:p.profileId||GameSave.newCharacter(p.id).profileId},i));
   bench=Coop.cleanBench(data.checkpoint.bench,players);cleared=GameSave.clears(data.checkpoint.cleared);hours=data.checkpoint.hours+Math.floor((data.scene?.t||0)/20);
-  controls?.clear();controls?.refresh();refresh();say('Saved team loaded. Continue from either door.');
+  players.forEach(GameTest.equip);cleared=GameTest.clears(cleared);controls?.clear();controls?.refresh();refresh();say('Saved team loaded. Continue from either door.');
  }
- players=[create(1)];
+ players=[GameTest.active?pos(GameTest.player(),0):create(1)];cleared=GameTest.clears(cleared);
  if(q.get('team')==='1'&&GameSave.local())readTeam(GameSave.local());
  function elem(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
  function button(label,fn,cls){const e=elem('button',label,cls);e.type='button';e.onclick=fn;return e}
@@ -91,7 +91,7 @@
   open('map','CHOOSE YOUR FLOOR');
   const grid=elem('div',undefined,'mapgrid'),map=elem('div',undefined,'worldmap'),image=elem('img');image.src='10KQuest.png';image.alt='World championship tower map';map.append(image);
   for(let i=1;i<=7;i++){
-   const available=i<=3||i===4&&GameSave.qualified(cleared)||i===5&&GameSave.photonQualified(cleared)||i===6&&GameSave.stateQualified(cleared)||i===7&&GameSave.worldsQualified(cleared),done=cleared.includes(i);
+   const available=i<=3||i===4&&GameSave.qualified(cleared)||i===5&&GameSave.photonQualified(cleared)||i===6&&GameSave.stateQualified(cleared)||i===7&&GameSave.worldsQualified(cleared),done=!GameTest.active&&cleared.includes(i);
    const m=available?button(done?'✓':'▶',()=>depart(i),'mapmark'):elem('div','LEVEL '+i+' · LOCKED','facade');
    if(available)m.setAttribute('aria-label','Select Level '+i+' '+GameSave.levels[i]);
    const [l,t,w,h]=mapCoords[i-1];for(const [key,v] of Object.entries({l,t,w,h}))m.style.setProperty('--'+key,v+'%');map.append(m)
@@ -99,25 +99,25 @@
   const list=elem('div',undefined,'floors');
   for(let i=1;i<=7;i++){
    const b=button(('0'+i)+'  '+GameSave.levels[i],()=>depart(i),i===1?'primary':'');
-   const available=i<=3||i===4&&GameSave.qualified(cleared)||i===5&&GameSave.photonQualified(cleared)||i===6&&GameSave.stateQualified(cleared)||i===7&&GameSave.worldsQualified(cleared);const desc=available?(cleared.includes(i)?'CLEARED · Replay anytime':'OPEN · Select anytime'):'LOCKED · Clear levels 1–'+(i-1);
+   const available=i<=3||i===4&&GameSave.qualified(cleared)||i===5&&GameSave.photonQualified(cleared)||i===6&&GameSave.stateQualified(cleared)||i===7&&GameSave.worldsQualified(cleared);const desc=available?(GameTest.active?'QA · OPEN FOR TESTING':cleared.includes(i)?'CLEARED · Replay anytime':'OPEN · Select anytime'):'LOCKED · Clear levels 1–'+(i-1);
    b.append(elem('small',desc));b.disabled=!available;list.append(b)
   }
-  list.append(elem('p',cleared.length+'/7 floors cleared.','notice'),elem('p','Selecting a floor starts a new checkpoint with your current team.','hint'),button('RETURN TO ROOM',close));
+  list.append(elem('p',GameTest.active?'7/7 floors unlocked in test mode.':cleared.length+'/7 floors cleared.','notice'),elem('p','Selecting a floor starts a new checkpoint with your current team.','hint'),button('RETURN TO ROOM',close));
   grid.append(map,list);panel.append(grid);focusFirst('.floors button:not(:disabled)')
  }
  function depart(level){
   if(leaving||![1,2,3,4,5,6,7].includes(level)||level===4&&!GameSave.qualified(cleared)||level===5&&!GameSave.photonQualified(cleared)||level===6&&!GameSave.stateQualified(cleared)||level===7&&!GameSave.worldsQualified(cleared))return;if(!players.length){announce('Join at least one player before choosing a floor.');return}
   // Preserve the current game until the player actually chooses a new checkpoint.
-  if(GameSave.local()&&modal!=='confirm'){
+  if(!GameTest.active&&GameSave.local()&&modal!=='confirm'){
    open('confirm','START LEVEL '+level+'?');panel.append(elem('p','This replaces your active game checkpoint with the current locker room team. Saved character profiles stay available.','hint'));
    const row=elem('div',undefined,'modalbuttons');row.append(button('START '+GameSave.levels[level],()=>depart(level),'primary'),button('CANCEL',mapMenu));panel.append(row);focusFirst('.modalbuttons button');return
   }
   leaving=true;
   try{
-   const data=GameSave.make(level,{players,bench,cleared,hours});
+   players.forEach(GameTest.equip);const data=GameSave.make(level,{players,bench,cleared,hours});
    GameSave.store(data);
-   let url=GameSave.files[level]+'?resume=1&v=1.6.4';try{url=GameSave.launch(data)}catch{}
-   location.href=url;
+   let url=GameSave.files[level]+'?resume=1&v=1.6.5';try{url=GameSave.launch(data)}catch{}
+   location.href=GameTest.link(url);
   }catch(e){leaving=false;announce('Unable to save team: '+e.message)}
  }
  $('settingsLocker').onclick=()=>pause.openSettings();
@@ -173,7 +173,7 @@
    if(atlas.complete&&atlas.naturalWidth)Coop.sprite(g,atlas,p.id,Math.floor(frame/7)%4,p.z>0?2:p.walk?1:0,p.x,p.y-p.z,44,51,p.face<0);else{rect(p.x-8,p.y-30,16,30,Coop.heroes[p.id-1].color)}
    text('P'+p.id+' '+p.name,p.x,p.y-p.z-53,7,Coop.heroes[p.id-1].color)
   }
-  text('◀ WORLD MAP',49,259,8,'#f6dfa1');text('WORLD MAP ▶',431,259,8,'#f6dfa1');text(cleared.length+'/7 FLOORS CLEARED',240,10,8,'#f6dfa1');
+  text('◀ WORLD MAP',49,259,8,'#f6dfa1');text('WORLD MAP ▶',431,259,8,'#f6dfa1');text(GameTest.active?'QA MODE • ALL FLOORS OPEN':cleared.length+'/7 FLOORS CLEARED',240,10,8,'#f6dfa1');
   if(nearSettings())text('A / E: SETTINGS',212,184,7,'#ffe28b');if(frame<statusUntil&&$('status').textContent){rect(60,233,360,13,'#12152a');text($('status').textContent.slice(0,80),240,242,6,'#ffe28b')}
  }
  const frameClock=ArcadeMotion.clock();
@@ -190,5 +190,5 @@
  Arcade.edge(k=>{if(pause.blocked())return;if(!modal&&k==='ok'&&nearSettings()){pause.openSettings();return}if(modal){if(k==='back'){if(modal==='rename')characterMenu();else close()}else if(k==='ok'){if(document.activeElement?.tagName==='INPUT')panel.querySelector('.keyboard button')?.focus();else document.activeElement?.click()}else if(['left','right','up','down'].includes(k))moveFocus(k)}
   });
  addEventListener('keydown',e=>{if(pause.blocked())return;if(!modal&&e.code==='KeyE'&&!e.repeat&&nearSettings()){e.preventDefault();pause.openSettings();return}if(e.code==='Escape'){if(modal==='rename')characterMenu();else if(modal)close();else return;e.preventDefault()}else if(modal&&e.target?.tagName!=='INPUT'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){e.preventDefault();moveFocus(e.code.slice(5).toLowerCase())}});
- refresh();requestAnimationFrame(tick);if(q.get('map')==='1')mapMenu();
+ refresh();requestAnimationFrame(tick);if(q.get('map')==='1'||GameTest.active&&!q.has('team'))mapMenu();
 })();

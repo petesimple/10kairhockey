@@ -1,3 +1,36 @@
+10K HOURS | Demo 1.6.5: Solo QA Sandbox
+
+After deploying this build:
+https://petesimple.github.io/10kairhockey/?test=invincibleairhockeytest101
+
+Opens the level selection map with solo Barb, all seven floors selectable,
+100 HP and immunity to enemy damage and freezing. Zigzag puck and energy
+grenade unlocked; normal strike, puck, dodge, block and jump remain.
+Starts with Creamy Hightop and Puckling familiar.
+Pause > Settings > TEST MALLET / TEST FAMILIAR cycles all current choices.
+Standard, upgraded, Golden and Creamy are distinct mallet modes rather
+than stacking damage. Familiar choices: none, Puckling, Birdie, Mite.
+Attack cooldowns, enemy behavior and boss phases remain unchanged.
+
+Jump directly to any LVL1.html through LVL7.html using the same query.
+The original ?=invincibleairhockeytest101 syntax is also accepted.
+The test flag travels with transitions, shops, checkpoints and the map.
+Test run, save and character records use separate storage keys. Exported
+QA saves are marked and rejected by normal mode. Open the plain game URL
+to leave QA mode; normal campaign unlocks and saves are unchanged.
+This is a client-side development switch, not an authentication secret.
+
+All seven floors verified in simulated runtime: immunity, block, freeze
+clear, zigzag and energy attacks, weapon cycling, save isolation, resume,
+normal damage and the URL alias. Existing mobile 704 geometry tests and
+normal game regression, state/shop progression, music and PWA precache
+tests passed. Actual device playtesting and live deployment pending.
+
+INSTALL: Upload the entire ZIP contents to the GitHub Pages root,
+including test-mode.js and the existing music/icons folders.
+No live deployment performed.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.6.4: Classic Touch Controls & Try Again
 
 Sammy reported that he preferred controls on both sides and that the

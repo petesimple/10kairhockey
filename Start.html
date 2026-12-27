@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<script defer src="pwa.js?v=1.6.4"></script>
+<script defer src="pwa.js?v=1.6.5"></script>
 
 <style>
 :root{color-scheme:dark;--gold:#ffe28b;--ink:#110b24;--violet:#3d2355;--pink:#e85cd0;--cyan:#48e2df;--muted:#cbbada}
@@ -33,7 +33,7 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-web
 <body><main class="shell">
 <section class="panel" aria-label="Main game menu">
 <img class="logo" src="10Klogo.png" alt="10K HOURS: The Air Hockey Quest">
-<p class="edition">DEMO V1.6.4</p>
+<p class="edition">DEMO V1.6.5</p>
 <div class="menu" aria-label="Game options">
 <button id="resume" hidden><b>▶ RESUME CURRENT GAME</b><small>Return to the action</small></button>
 <button id="newGame" class="primary"><b>▶ START NEW GAME</b><small>Create a team in the locker room</small></button>
@@ -63,13 +63,14 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-web
 <button class="floor" data-level="1" style="--l:16.6%;--t:81.1%;--w:64.2%;--h:12.1%" aria-label="Play Level 1, 7•6 Clubhouse"><span>PLAY ▶</span></button>
 </div><footer class="worldfooter"><strong>THE ROAD TO 10,000 HOURS</strong><span>Floor 7 under construction</span></footer>
 </section>
-</main><script src="arcade.js?v=1.6.4"></script><script src="music.js?v=1.6.4"></script><script src="save.js?v=1.6.4"></script><script>
+</main><script src="test-mode.js?v=1.6.5"></script>
+<script src="arcade.js?v=1.6.5"></script><script src="music.js?v=1.6.5"></script><script src="save.js?v=1.6.5"></script><script>
 (()=> {
  const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),embedded=window.parent!==window,active=embedded&&q.get('active')==='1',origin=location.origin==='null'?'*':location.origin;
  const say=s=>$('status').textContent=s;
- function refresh(){const data=GameSave.local(),card=$('savecard');$('sevenStatus').innerHTML=GameSave.worldsQualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–6</span>';$('fourStatus').innerHTML=GameSave.qualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–3</span>';$('fiveStatus').innerHTML=GameSave.photonQualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–4</span>';$('sixStatus').innerHTML=GameSave.stateQualified(data?.checkpoint.cleared)?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–5</span>';card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · $'+s.coins+' · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Collect coins and sacks. The shop opens after Chicago.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
+ function refresh(){const data=GameSave.local(),card=$('savecard');$('sevenStatus').innerHTML=(GameTest.active||GameSave.worldsQualified(data?.checkpoint.cleared))?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–6</span>';$('fourStatus').innerHTML=(GameTest.active||GameSave.qualified(data?.checkpoint.cleared))?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–3</span>';$('fiveStatus').innerHTML=(GameTest.active||GameSave.photonQualified(data?.checkpoint.cleared))?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–4</span>';$('sixStatus').innerHTML=(GameTest.active||GameSave.stateQualified(data?.checkpoint.cleared))?'<span>PLAY ▶</span>':'<span>LOCKED · CLEAR 1–5</span>';card.replaceChildren();const title=document.createElement('strong');title.textContent=data?'LOCAL SAVE':'NO LOCAL SAVE';card.append(title);const details=document.createElement('div');if(data){const s=GameSave.summary(data);details.textContent='Floor '+data.level+' · '+s.floor+' · '+s.players+' player'+(s.players===1?'':'s')+'\n'+s.score.toLocaleString()+' pts · '+s.hours+' hours · $'+s.coins+' · '+s.mode+'\n'+s.date;details.style.whiteSpace='pre-line'}else details.textContent='Collect coins and sacks. The shop opens after Chicago.';card.append(details);$('loadGame').disabled=!data;$('exportGame').disabled=!data}
  function message(action){if(embedded)parent.postMessage({type:'10k-menu',action},origin)}
- function navigate(url){if(embedded)parent.postMessage({type:'10k-menu',action:'navigate',url},origin);else location.href=url}
+ function navigate(url){url=GameTest.link(url);if(embedded)parent.postMessage({type:'10k-menu',action:'navigate',url},origin);else location.href=url}
  let pendingAction=null;
  function confirmChoice(prompt,fn){
   if(pendingAction)return;const panel=document.createElement('div');panel.className='levelsheet';panel.style.cssText='position:fixed;z-index:99;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,400px);box-shadow:0 0 0 200vh #090510bb';panel.textContent=prompt;

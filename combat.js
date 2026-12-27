@@ -26,15 +26,17 @@ window.Combat=(()=>{
  }
  // Guard mitigates hits from any direction; a well-timed tap fully negates one impact.
  function hit(p,amount,inv,flash,source=null){
+  const immune=GameTest.protectedPlayer(p);
   if(p.guarding&&p.z<=0&&!p.freeze){
    if(p.parryWindow>0){
     p.parryWindow=0;p.guardFX=22;p.guardResult='PARRY';p.inv=Math.max(p.inv,12);
     if(source){source.cd=Math.max(source.cd||0,45);source.hit=Math.max(source.hit||0,12);source.attack=0}
     flash(p.x,p.y-42,'#fff19a',13);return 'parry';
    }
-   p.hp=Math.max(0,p.hp-Math.max(1,Math.ceil(amount*.2)));p.inv=inv;p.guardFX=18;p.guardResult='BLOCK';
+   if(!immune)p.hp=Math.max(0,p.hp-Math.max(1,Math.ceil(amount*.2)));p.inv=inv;p.guardFX=18;p.guardResult='BLOCK';
    flash(p.x,p.y-40,'#9ceaff',7);return 'block';
   }
+  if(immune){p.inv=inv;flash(p.x,p.y-38,'#ffe887');return 'immune'}
   p.hp=Math.max(0,p.hp-amount);p.inv=inv;flash(p.x,p.y-38,'#ff777e');return 'hit';
  }
  function reflect(q,p){

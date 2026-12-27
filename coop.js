@@ -1,6 +1,6 @@
 /* 10K HOURS: shared local co-op, gamepad and progression system. */
 window.Coop=(()=>{
- const KEY='tenkhours_run_v2',OLD='tenkhours_run_v1';
+ const KEY=GameTest.key('tenkhours_run_v2'),OLD=GameTest.key('tenkhours_run_v1');
  const heroes=[
  {name:'Barb',skin:'#c98753',hair:'#432322',outfit:'#32b7eb',trim:'#fff0d2',color:'#51dfff',atlas:0,filter:'none'},
  {name:'Pat',skin:'#d59b72',hair:'#ef5eac',outfit:'#a13bc8',trim:'#ffdb75',color:'#e594ff',atlas:1,filter:'none'},
@@ -30,16 +30,17 @@ window.Coop=(()=>{
   if(!valid.length)valid.push(1);
   const players=valid.map(id=>{const old=saved?.players?.find((p,i)=>Number(p.id??i+1)===id);return clean(fromURL?{...old,name:q.get('n'+id)??old?.name,profileId:q.get('ch'+id)??old?.profileId,coins:q.get('c'+id)??old?.coins,score:q.get('p'+id),hp:q.get('h'+id),upgrade:q.get('u'+id),zig:q.has('z'+id)?q.get('z'+id)==='1':old?.zig,energy:q.has('en'+id)?q.get('en'+id)==='1':old?.energy,creamy:q.has('cream'+id)?q.get('cream'+id)==='1':old?.creamy,golden:q.has('gold'+id)?q.get('gold'+id)==='1':old?.golden,familiar:q.get('fam'+id)??old?.familiar}:old,id)});
   let bench=saved?.bench||[];if(q.has('bench'))try{bench=JSON.parse(q.get('bench'))}catch{bench=[]}
-  return {version:2,nextLevel:level,players,bench:cleanBench(bench,players),hours:num(fromURL?q.get('hours'):saved?.hours,124,0,99999999),cleared:cleanClears(q.has('cleared')?q.get('cleared').split(',').map(Number):saved?.cleared)};
+  if(GameTest.active){if(!saved&&!fromURL)players.splice(0,players.length,GameTest.player());players.forEach(GameTest.equip)}
+  return {version:2,nextLevel:level,players,bench:cleanBench(bench,players),hours:num(fromURL?q.get('hours'):saved?.hours,124,0,99999999),cleared:GameTest.clears(cleanClears(q.has('cleared')?q.get('cleared').split(',').map(Number):saved?.cleared))};
  }
  function write(data){try{sessionStorage.setItem(KEY,JSON.stringify(data));sessionStorage.removeItem(OLD)}catch{}}
  function go(target,level,players,hours,cleared=[],bench=[]){
   const data={version:2,nextLevel:level,players:players.map(p=>clean(p,p.id)),hours:num(hours,124,0,99999999),cleared:cleanClears(cleared),bench:cleanBench(bench,players)};
   write(data);location.href=url(target,data)
  }
- function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.6.4'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
+ function url(target,data){const q=new URLSearchParams({roster:data.players.map(p=>p.id).join(','),hours:data.hours,cleared:data.cleared.join(','),v:'1.6.5'});if(data.bench?.length)q.set('bench',JSON.stringify(data.bench));
   for(const p of data.players){q.set('n'+p.id,p.name);q.set('ch'+p.id,p.profileId);q.set('c'+p.id,p.coins);q.set('p'+p.id,p.score);q.set('h'+p.id,p.hp);q.set('u'+p.id,p.upgrade);q.set('z'+p.id,p.zig?'1':'0');q.set('en'+p.id,p.energy?'1':'0');q.set('gold'+p.id,p.golden?'1':'0');q.set('cream'+p.id,p.creamy?'1':'0');q.set('fam'+p.id,p.familiar||'')}
-  return target+'?'+q.toString();
+  return GameTest.link(target+'?'+q.toString());
  }
  function sprite(ctx,atlas,id,frame,state,x,y,w,h,flip=false){
   const hro=heroes[id-1];ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.filter=hro.filter;ctx.drawImage(atlas,frame*96,(hro.atlas*5+state)*112,96,112,-w/2,-h,w,h);ctx.restore();
