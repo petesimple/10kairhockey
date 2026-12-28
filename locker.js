@@ -21,7 +21,7 @@
   for(let i=1;i<=4;i++){
    const p=players.find(p=>p.id===i),box=elem('div',undefined,'badge'+(p?'':' inactive'));
    box.style.setProperty('--accent',Coop.heroes[i-1].color);
-   box.append(elem('b',p?'P'+i+' '+p.name:'P'+i+' OPEN'),elem('span',p?p.hp+' HP  •  $'+p.coins+'  •  +'+p.upgrade+(p.zig?'  •  ZIG':'')+(p.energy?'  •  ENERGY':'')+(p.creamy?'  •  CREAMY HIGHTOP':p.golden?'  •  GOLD':'')+(p.familiar?'  •  '+p.familiar.toUpperCase():''):'Press M / START to join'));root.append(box)
+   box.append(elem('b',p?'P'+i+' '+p.name:'P'+i+' OPEN'),elem('span',p?p.hp+' HP  •  L'+LifeSystem.count(p.lives)+' C'+LifeSystem.count(p.continues)+'  •  $'+p.coins+'  •  +'+p.upgrade+(p.zig?'  •  ZIG':'')+(p.energy?'  •  ENERGY':'')+(p.creamy?'  •  CREAMY HIGHTOP':p.golden?'  •  GOLD':'')+(p.familiar?'  •  '+p.familiar.toUpperCase():''):'Press M / START to join'));root.append(box)
   }
   $('clearCount').textContent=cleared.length+'/7 FLOORS CLEARED';
   $('loadTeam').disabled=$('continueGame').disabled=!GameSave.local();
@@ -51,7 +51,7 @@
    const p=players.find(p=>p.id===id),card=elem('section',undefined,'card');card.style.setProperty('--accent',Coop.heroes[id-1].color);
    card.append(elem('h3','P'+id+'  '+(p?p.name:Coop.heroes[id-1].name+' / OPEN')));
    if(p){
-    card.append(elem('p',p.score+' PTS  •  '+p.hp+' HP\n$'+p.coins+'  •  MALLET +'+p.upgrade+(p.zig?'  •  ZIG':'')+(p.energy?'  •  ENERGY':'')+(p.creamy?'  •  CREAMY HIGHTOP':p.golden?'  •  GOLD':'')+(p.familiar?'  •  '+p.familiar.toUpperCase():'')));
+    card.append(elem('p',p.score+' PTS  •  '+p.hp+' HP  •  L'+LifeSystem.count(p.lives)+' C'+LifeSystem.count(p.continues)+'\n$'+p.coins+'  •  MALLET +'+p.upgrade+(p.zig?'  •  ZIG':'')+(p.energy?'  •  ENERGY':'')+(p.creamy?'  •  CREAMY HIGHTOP':p.golden?'  •  GOLD':'')+(p.familiar?'  •  '+p.familiar.toUpperCase():'')));
     card.append(button('RENAME',()=>rename(p)),button('SAVE CHARACTER',()=>{try{GameSave.saveCharacters([p]);characterMenu();announce(p.name+' saved locally.')}catch(e){announce(e.message)}}));
     card.append(button('LEAVE TEAM',()=>{try{leavePlayer(id);characterMenu()}catch(e){announce(e.message)}}))
    }else card.append(button('JOIN AS P'+id,()=>{join(id);controls.refresh();characterMenu()}));
@@ -116,7 +116,7 @@
   try{
    players.forEach(GameTest.equip);const data=GameSave.make(level,{players,bench,cleared,hours});
    GameSave.store(data);
-   let url=GameSave.files[level]+'?resume=1&v=1.6.6';try{url=GameSave.launch(data)}catch{}
+   let url=GameSave.files[level]+'?resume=1&v=1.6.7';try{url=GameSave.launch(data)}catch{}
    location.href=GameTest.link(url);
   }catch(e){leaving=false;announce('Unable to save team: '+e.message)}
  }

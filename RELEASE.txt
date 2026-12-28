@@ -1,3 +1,34 @@
+10K HOURS | Demo 1.6.7: Three Lives & Three Continues
+
+Every player starts with three lives and three continues, in solo and
+local co-op with up to four players. A lost life respawns the player at
+full health and grants two seconds of temporary invulnerability. Scores,
+coins, weapons and the current fight are retained.
+
+After losing the third life, the player is knocked out until they choose
+to spend a continue. Use that player's jump button (keyboard, controller
+or touchscreen CONT.) to rejoin. Each continue restores three lives.
+A player therefore has up to twelve lives per attempt. Other players keep
+fighting and their own life/continue counters are unaffected.
+
+When the entire party is down, the on-screen CONTINUE P# button revives
+the next eligible player; keyboard R and controller confirm also work.
+When no credits remain, TRY AGAIN starts a fresh attempt at that floor's
+checkpoint. A regular restart preserves remaining credits.
+HUD displays lives and continues for every active player. Counters carry
+through transitions, shops, player profiles, and saved checkpoints.
+Legacy saves without credit fields default to three each. Normal and
+developer test saves remain separate; QA Barb remains invincible.
+
+TESTING: all seven levels passed simulated 12-life solo attempts,
+individual three-player continues, save/reload and URL handoff.
+Existing QA-mode, Worlds shop handoff, mobile gesture/geometry, sound
+settings and PWA tests passed. Physical controller/iPhone testing pending.
+
+INSTALL: Upload the complete ZIP contents to the GitHub Pages root.
+Close and reopen the game after deployment to update the offline cache.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.6.6: Mobile Zoom Lock Hotfix
 
 Reported: accidental taps in the unused lower-right control grid on

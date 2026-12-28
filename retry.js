@@ -11,7 +11,8 @@
    // Below the canvas message, within the playing field; never over the controls.
    button.style.top=(rect.top+Math.min(rect.height*.81,Math.max(rect.height/2,rect.height-24)))+'px';
   }
-  function sync(over){
+  function sync(over,label="↻ TRY AGAIN"){
+   if(button.textContent!==label){button.textContent=label;button.setAttribute("aria-label",label)}
    const show=!!over&&canRetry();
    if(!show){button.hidden=true;return}
    if(button.hidden)button.hidden=false;

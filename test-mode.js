@@ -16,7 +16,7 @@
  const protectedPlayer=p=>active&&p?.id===1;
  function equip(p){
   if(!protectedPlayer(p))return p;
-  Object.assign(p,{hp:100,freeze:0,upgrade:mallet==='standard'?0:3,zig:true,energy:true,golden:mallet==='golden',creamy:mallet==='creamy',familiar});
+  Object.assign(p,{hp:100,lives:3,continues:3,freeze:0,upgrade:mallet==='standard'?0:3,zig:true,energy:true,golden:mallet==='golden',creamy:mallet==='creamy',familiar});
   return p;
  }
  function player(){return equip({id:1,name:'Barb',profileId:'qa-barb',coins:0,score:0,hp:100,upgrade:3,pad:null,padId:''})}

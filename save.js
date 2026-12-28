@@ -18,9 +18,9 @@
  function check(cond,msg){if(!cond)throw Error(msg)}
  function player(p,full=false){
   check(record(p)&&Number.isInteger(p.id)&&p.id>=1&&p.id<=4,'Invalid player in save.');
-  let x={id:p.id,name:cleanName(p.name,p.id),profileId:profileId(p.profileId),coins:Math.trunc(n(p.coins,0,0,999999)),score:n(p.score),hp:n(p.hp,100,0,100),upgrade:n(p.upgrade,0,0,9),zig:flag(p.zig),energy:flag(p.energy),creamy:flag(p.creamy),golden:flag(p.golden),familiar:['puckling','birdie','mite'].includes(p.familiar)?p.familiar:'',pad:Number.isInteger(p.pad)&&p.pad>=0&&p.pad<32?p.pad:null,padId:typeof p.padId==='string'?p.padId.slice(0,200):''};
+  let x={id:p.id,name:cleanName(p.name,p.id),profileId:profileId(p.profileId),coins:Math.trunc(n(p.coins,0,0,999999)),score:n(p.score),hp:n(p.hp,100,0,100),lives:LifeSystem.count(p.lives),continues:LifeSystem.count(p.continues),upgrade:n(p.upgrade,0,0,9),zig:flag(p.zig),energy:flag(p.energy),creamy:flag(p.creamy),golden:flag(p.golden),familiar:['puckling','birdie','mite'].includes(p.familiar)?p.familiar:'',pad:Number.isInteger(p.pad)&&p.pad>=0&&p.pad<32?p.pad:null,padId:typeof p.padId==='string'?p.padId.slice(0,200):''};
   if(full)Object.assign(x,{x:n(p.x,100,30,2965),y:n(p.y,410,360,505),face:p.face===-1?-1:1,cd:n(p.cd,0,0,1000),shot:n(p.shot,0,0,1000),dodge:n(p.dodge,0,0,1000),inv:n(p.inv,0,0,1000),atk:n(p.atk,0,0,1000),z:n(p.z,0,0,500),vz:n(p.vz,0,-40,40),land:n(p.land,0,0,1000),freeze:n(p.freeze,0,0,600),zigCD:n(p.zigCD,0,0,55),energyCD:n(p.energyCD,0,0,210),jumpHeld:false,guarding:false,guardHeld:false,parryWindow:0,parryCD:n(p.parryCD,0,0,30),guardFX:0,walkMoving:flag(p.walkMoving),walk:n(p.walk,0,0,3)});
-  return x;
+  return LifeSystem.normalize(x);
  }
  function party(a,full=false){check(Array.isArray(a)&&a.length>=1&&a.length<=4,'Invalid player roster.');const out=a.map(p=>player(p,full));check(new Set(out.map(p=>p.id)).size===out.length,'Duplicate player slot.');return out.sort((a,b)=>a.id-b.id)}
  function enemy(e){check(record(e)&&['coach','rules','champ','boss','buddy','tot','spud','crew1','crew2','screen','sammy','chelsea','robbin1','robbin2','robbin3','billy1','billy2','statechamp','statecaptain','puckboss','puckbuddy','scubaboss','potatoprez','worldchamp'].includes(e.type),'Invalid enemy.');return{type:e.type,x:n(e.x,100,-500,3500),y:n(e.y,410,360,510),hp:n(e.hp,1,1,10000),max:n(e.max,100,1,10000),speed:n(e.speed,1,0,10),damage:n(e.damage,8,0,1000),face:e.face===-1?-1:1,cd:n(e.cd,0,0,1000),hit:n(e.hit,0,0,1000),attack:n(e.attack,0,0,1000),inv:n(e.inv,0,0,1000),dead:false,phase:n(e.phase,0,0,100000),throwWindup:n(e.throwWindup,0,0,48),throwCooldown:n(e.throwCooldown,75,0,1000),guard:n(e.guard,0,0,60),guardCD:n(e.guardCD,0,0,500),grenadier:flag(e.grenadier),special:n(e.special,0,0,500),windup:n(e.windup,0,0,100),move:typeof e.move==='string'&&['strike','slam','puck','zig','grenade','lightning','dash'].includes(e.move)?e.move:'',parry:n(e.parry,0,0,60)}}
@@ -74,7 +74,7 @@
  function launch(data){
   const v=validate(data);sessionStorage.setItem(PENDING,JSON.stringify(v));
   for(const k of [GameTest.key('tenkhours_run_v1'),GameTest.key('tenkhours_run_v2')])try{sessionStorage.removeItem(k)}catch{}
-  return GameTest.link((v.news?'transition5-6.html':v.proShop?'transition6-7.html':v.shop?'transition3-4.html':files[v.level])+'?resume=1&v=1.6.6');
+  return GameTest.link((v.news?'transition5-6.html':v.proShop?'transition6-7.html':v.shop?'transition3-4.html':files[v.level])+'?resume=1&v=1.6.7');
  }
  function take(level){const q=new URLSearchParams(location.search);if(!q.has('resume'))return null;let v=null;try{const p=sessionStorage.getItem(PENDING);v=p?validate(JSON.parse(p)):null;sessionStorage.removeItem(PENDING)}catch{}if(!v)v=local();return v?.level===level?v:null}
  async function importFile(file){check(file&&file.size<=500000,'Choose a 10K HOURS JSON save file (under 500 KB).');let data;try{data=JSON.parse(await file.text())}catch{throw Error('This is not a readable JSON save file.')}return validate(data)}
@@ -85,10 +85,10 @@
   const overlay=document.createElement('div');overlay.id='startOverlay';overlay.hidden=true;overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#110b24;display:none';
   const frame=document.createElement('iframe');frame.title='10K HOURS main menu';frame.allow='gamepad';frame.style.cssText='border:0;display:block;width:100%;height:100%';overlay.append(frame);document.body.append(overlay);
   let advanced=false;
-  function openAdvanced(){advanced=true;pause.suspend();overlay.hidden=false;overlay.style.display='block';frame.src=GameTest.link('Start.html?overlay=1&active=1&v=1.6.6');frame.focus()}
+  function openAdvanced(){advanced=true;pause.suspend();overlay.hidden=false;overlay.style.display='block';frame.src=GameTest.link('Start.html?overlay=1&active=1&v=1.6.7');frame.focus()}
   function closeAdvanced(){advanced=false;overlay.hidden=true;overlay.style.display='none';frame.src='about:blank';pause.restore();pause.close()}
   function performSave(){try{save();if(status)status.textContent='GAME SAVED LOCALLY';return 'GAME SAVED LOCALLY'}catch(e){const msg='Save failed: '+(e.message||'Browser storage unavailable.');if(status)status.textContent=msg;return msg}}
-  function returnLocker(map=false){save();location.href=GameTest.link('index.html?team=1&v=1.6.6'+(map?'&map=1':''))}
+  function returnLocker(map=false){save();location.href=GameTest.link('index.html?team=1&v=1.6.7'+(map?'&map=1':''))}
   const pause=GamePause.mount({getPlayers,getBench,leave,rejoin,save,exit:returnLocker,more:openAdvanced,onPause,onResume});
   if(saveButton)saveButton.onclick=performSave;
   addEventListener('message',e=>{
@@ -97,7 +97,7 @@
    if(action==='resume')closeAdvanced();
    if(action==='save')frame.contentWindow.postMessage({type:'10k-save-result',message:performSave()},location.origin==='null'?'*':location.origin);
    if(action==='locker'){try{returnLocker(e.data.map)}catch(e){frame.contentWindow.postMessage({type:'10k-save-result',message:'Save failed: '+e.message},location.origin==='null'?'*':location.origin)}}
-   if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|LVL4|LVL5|LVL6|LVL7|transition3-4|transition5-6|transition6-7)\.html\?resume=1(?:&v=1\.6\.[0123456])?|index\.html(?:\?map=1)?)$/.test(String(e.data.url).replace(/&test=invincibleairhockeytest101$|\?test=invincibleairhockeytest101$/,'')))location.href=GameTest.link(e.data.url);
+   if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|LVL4|LVL5|LVL6|LVL7|transition3-4|transition5-6|transition6-7)\.html\?resume=1(?:&v=1\.6\.[01234567])?|index\.html(?:\?map=1)?)$/.test(String(e.data.url).replace(/&test=invincibleairhockeytest101$|\?test=invincibleairhockeytest101$/,'')))location.href=GameTest.link(e.data.url);
   });
   if(initial)pause.open();return pause;
  }
