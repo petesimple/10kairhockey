@@ -44,3 +44,9 @@ html.mobile-arcade main.mobile-split-controls #touchControls .pad button,html.mo
 #retryLevel{position:fixed;z-index:10;left:50%;top:65%;transform:translate(-50%,-50%);min-height:44px;max-width:90vw;padding:8px 20px;border:2px solid #ffe57c;border-radius:8px;background:#7641a0;color:#fff5be;font: bold 15px monospace;box-shadow:0 4px 0 #2f1d4c;touch-action:manipulation;cursor:pointer;white-space:nowrap}
 html.mobile-arcade #room.mobile-split-controls:not(.mobile-side-controls) #touchControls .touchPanel{grid-template-columns:var(--ml-flank) minmax(0,1fr)!important}
 html.mobile-arcade #room.mobile-split-controls:not(.mobile-side-controls) #touchControls .actions{grid-column:2!important}
+/* Prevent accidental browser zoom/selection even in unused control cells.
+   Leave modal cards able to scroll vertically and keep their native clicks. */
+html.mobile-arcade,html.mobile-arcade body{touch-action:manipulation!important;overscroll-behavior:none!important}
+html.mobile-arcade main,html.mobile-arcade main *{touch-action:none!important;-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
+html.mobile-arcade #gamePauseOverlay,html.mobile-arcade #gamePauseCard,html.mobile-arcade #overlay,html.mobile-arcade #overlay .panel{touch-action:pan-y!important}
+html.mobile-arcade #gamePauseOverlay input,html.mobile-arcade #gamePauseOverlay textarea,html.mobile-arcade #overlay input,html.mobile-arcade #overlay textarea{font-size:16px!important;user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation!important}

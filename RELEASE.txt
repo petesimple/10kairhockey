@@ -1,3 +1,31 @@
+10K HOURS | Demo 1.6.6: Mobile Zoom Lock Hotfix
+
+Reported: accidental taps in the unused lower-right control grid on
+iPhone could trigger browser zoom during gameplay.
+
+The locker room and all seven combat floors now use a document-level
+non-passive touch guard for blank areas, disabled controls, browser
+gesture events and unintended scrolling. Action buttons retain their
+pointer-based multi-touch input, and real clickable buttons retain
+their native click. Pause/settings and locker dialogs retain scrolling.
+Gameplay viewport declares a 1x zoom limit, with touch-action protection
+because iOS can ignore viewport limits. Layout calculations compensate
+for visual viewport scale rather than resizing the game into a zoomed
+viewport. Manual browser zoom is restricted on gameplay pages where
+the browser honors the viewport setting.
+
+Verified: simulated rapid empty-area taps, disabled/action button taps,
+native click preservation, pause/menu gesture bypass, scale normalization,
+704 screen geometry combinations, all seven gameplay/retry and solo QA
+mode regressions, mixer settings and PWA precache/offline tests.
+Actual iPhone Safari/standalone testing remains pending.
+
+INSTALL: Upload the complete ZIP contents to the GitHub Pages root.
+Close and reopen the installed app or browser tab after deployment
+to activate the updated service worker. Existing normal and test-mode
+save data and controller settings are unchanged.
+
+PREVIOUS RELEASE NOTES
 10K HOURS | Demo 1.6.5: Solo QA Sandbox
 
 After deploying this build:
