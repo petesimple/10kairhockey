@@ -48,6 +48,49 @@ window.WorldsArt=(()=>{
  }
  const atl=[null,...[1,2,3].map(n=>{const i=new Image();i.src='state-atlas-'+n+'.png';return i})];
  const types={coach:[1,0],rules:[1,1],champ:[1,2],robbin1:[2,0],robbin2:[2,1],robbin3:[2,2],billy1:[3,0],billy2:[3,1],puckboss:[3,2],puckbuddy:[3,3],scubaboss:[2,3],worldchamp:[1,3]};
+ // Worlds-exclusive second-term caricature. All shapes snap to the native pixel grid.
+ function diaperPrez(g,a,x,y,t){
+  const stride=a.windup||a.attack||a.guard?0:Math.floor(t/7)%2?1:-1, bob=a.hit?1:stride?Math.floor(t/9)%2:0, face=a.face||1;
+  g.save();g.translate(Math.round(x),Math.round(y-bob*3));g.scale(3,3);
+  const b=(x,y,w,h,c)=>r(g,x,y,w,h,c), o='#481e2a',dark='#a74e27',skin='#e68931',light='#ffad48',gold='#ffd47c';
+  // Bare potato body, stepped silhouette, wobbly tiny legs and arms.
+  b(-10,-8+stride,7,7,o);b(4,-8-stride,7,7,o);b(-9,-7+stride,5,5,skin);b(5,-7-stride,5,5,skin);
+  b(-13,-3+stride,10,3,o);b(4,-3-stride,10,3,o);b(-12,-3+stride,7,2,light);b(5,-3-stride,7,2,light);
+  b(-13,-40,26,33,o);b(-17,-33,34,19,o);b(-15,-37,30,27,dark);b(-14,-35,27,23,skin);
+  b(-11,-36,19,16,light);b(-10,-33,9,6,gold);b(9,-28,5,13,'#ce632a');b(-12,-18,23,7,'#ed923a');
+  for(const [px,py] of [[-12,-30],[-8,-24],[10,-26],[12,-17],[-8,-14],[3,-21],[-4,-32],[7,-34]]){b(px,py,2,1,'#b65c29');b(px,py+1,1,1,'#ffbd56')}
+  // Diaper with contrasting seams, blue tape tabs and a sagging middle.
+  b(-14,-17,28,9,o);b(-11,-9,22,5,o);b(-13,-16,26,6,'#f1f4fa');b(-10,-10,20,5,'#d0e4ef');b(-8,-15,16,9,'#fff8e9');b(-11,-16,22,2,'#9cb6cf');b(-13,-15,4,3,'#6ac6e7');b(9,-15,4,3,'#6ac6e7');b(-4,-8,8,1,'#a4c0d7');
+  // Animated arms: raise a peach during the windup, swing a red mallet for puck volleys.
+  for(const d of [-1,1]){
+   const raised=d===face&&(a.windup||a.attack), yy=raised?-31:-22;
+   b(d===-1?-21:14,yy,7,9,o);b(d===-1?-20:15,yy+1,5,7,skin);b(d===-1?-20:15,yy+1,4,3,light);
+   if(raised&&a.move==='grenade'){g.save();g.translate(d*20,yy-5);g.scale(.34,.34);peach(g,0,0,t);g.restore()}
+   if(raised&&a.move==='puck'){b(d*23-5,yy-4,10,4,o);b(d*23-4,yy-5,8,4,'#f04455');b(d*23-2,yy-9,4,5,'#ff8080')}
+  }
+  // Angry, sobbing face. No mirrored lettering.
+  b(-11,-31,8,6,'#561e24');b(3,-31,8,6,'#561e24');b(-10,-30,6,4,'#fff0dd');b(4,-30,6,4,'#fff0dd');
+  b(-7+(face>0?1:0),-29,2,3,'#332837');b(6+(face>0?1:0),-29,2,3,'#332837');
+  b(-12,-33,5,2,'#9c4424');b(-8,-32,4,2,'#9c4424');b(4,-32,4,2,'#9c4424');b(8,-33,5,2,'#9c4424');
+  b(-2,-27,5,5,'#bf5728');b(-1,-27,3,3,'#ffba52');b(-6,-21,12,4,o);b(-4,-23,8,3,o);b(-3,-21,6,2,'#fce7d0');
+  for(const d of [-1,1]){let dx=d*8,dy=(Math.floor(t/4)+(d+1)*2)%9;b(dx-1,-26,2,5,'#7ddcfb');b(dx-2,-24+dy,3,4,'#39a9e8');b(dx-1,-24+dy,1,2,'#d6faff');if(dy>5)b(dx+d*7,-15+dy,2,3,'#63bff5')}
+  // Cheeto-gold hair and blocky red cap.
+  b(-14,-39,28,5,'#e5a239');b(-13,-38,9,4,'#ffe08b');b(6,-38,7,3,'#ffd166');
+  b(-14,-48,27,10,o);b(-11,-50,20,3,o);b(-12,-47,24,8,'#b9283a');b(-9,-49,17,4,'#f05251');b(-12,-42,24,3,'#d83443');b(-14,-39,30,3,o);b(-13,-40,28,2,'#ff565c');
+  g.restore();
+  text(g,'MAGA',x,y-bob*3-130,12,'#fff4dc');
+ }
+ function peach(g,x,y,t){
+  g.save();g.translate(Math.round(x),Math.round(y));
+  r(g,-8,-13,16,2,'#742939');r(g,-13,-10,26,17,'#742939');r(g,-9,7,18,4,'#742939');
+  r(g,-11,-9,22,15,'#f48a59');r(g,-8,-11,9,16,'#ffb777');r(g,1,-9,10,15,'#ed6b6a');r(g,-7,5,14,4,'#ff9464');r(g,0,-10,2,11,'#cf5154');r(g,-7,-8,5,4,'#ffe1a4');r(g,-1,-16,3,6,'#6d4931');r(g,2,-17,8,4,'#5da64b');r(g,8,-18,4,3,'#9be36a');
+  if(t%8<4){r(g,-2,-20,4,4,'#ffee88');r(g,-1,-22,2,2,'#fff5d5')}
+  g.restore();
+ }
+ function redPuck(g,q,camera){
+  const x=Math.round(q.x-camera),y=Math.round(q.y+(q.enemy?35:0)),d=Math.sign(q.vx)||1;
+  r(g,x-d*39-5,y-2,14,4,'#f85b59');r(g,x-24,y-4,48,12,'#591b35');r(g,x-20,y-8,40,15,'#b52039');r(g,x-24,y-5,48,8,'#e83b4e');r(g,x-18,y-9,36,9,'#ff5353');r(g,x-13,y-8,24,3,'#ffaaa0');r(g,x-18,y+4,36,3,'#88203b');r(g,x-3,y-4,6,4,'#fdd7ba');
+ }
  function enemy(g,a,x,y,t){
   const boss=['puckboss','puckbuddy','scubaboss','potatoprez','worldchamp'].includes(a.type),spec=types[a.type],active=a.windup||a.attack||a.throwWindup,anim=a.hit?'hurt':active?'attack':'walk';
   r(g,x-(boss?42:24),y-3,boss?84:48,6,'#11192ba0');
@@ -65,14 +108,13 @@ window.WorldsArt=(()=>{
      }else g.drawImage(atl[n],sx,sy,240,200,-116,-184,240,200);
     }else g.drawImage(atl[n],col*320,(a.hit?2:active?1:0)*240,320,240,-150,-210,320,240);g.restore()
   }else if(a.type==='potatoprez'){
-    PotatoArt.sprite(g,'boss',active&&a.move==='grenade'?'throw':anim,Math.floor(t/8)%4,x,y,2.75,a.face<0);
-    r(g,x-15,y-153,30,4,'#a3382d');text(g,'II',x,y-124,14,'#fff0b1');
+    diaperPrez(g,a,x,y,t);
   }else if(['tot','spud'].includes(a.type))PotatoArt.sprite(g,a.type,anim,Math.floor(t/8)%4,x,y,2.55,a.face<0);
   else PhotonArt.sprite(g,'crew1',anim,Math.floor(t/8)%4,x,y,1.35,a.face<0);
   if(a.guard||a.parry){g.save();g.strokeStyle=a.parry?'#ffe27c':'#6bedfa';g.lineWidth=3;g.globalAlpha=.85;g.strokeRect(x-(boss?40:26),y-(boss?132:92),boss?80:52,boss?131:91);g.restore();text(g,a.parry?'PARRY':'BLOCK',x,y-(boss?143:102),11,a.parry?'#ffe27c':'#94effa')}
-  if(a.windup||a.throwWindup){const label={strike:'STRIKE',slam:'SLAM',puck:'PUCK',zig:'ZIG ZAG',grenade:'GRENADE',lightning:'LIGHTNING',dash:'DASH'}[a.move]||'GRENADE';text(g,label+' !',x,y-(boss?150:105),12,'#ffdf80')}
+  if(a.windup||a.throwWindup){const label=a.type==='potatoprez'&&a.move==='grenade'?'IM-PEACH':a.type==='potatoprez'&&a.move==='puck'?'BIG RED PUCK':{strike:'STRIKE',slam:'SLAM',puck:'PUCK',zig:'ZIG ZAG',grenade:'GRENADE',lightning:'LIGHTNING',dash:'DASH'}[a.move]||'GRENADE';text(g,label+' !',x,y-(a.type==='potatoprez'?166:boss?150:105),12,'#ffdf80')}
   if(a.hp<a.max&&!boss){r(g,x-24,y-112,48,5,'#39223d');r(g,x-23,y-111,46*a.hp/a.max,3,'#f4cf78')}
  }
  function celebration(g,t){for(let i=0;i<80;i++){let x=(i*97+t*2)%960,y=(i*47+t*(2+i%3))%540;r(g,x,y,4+i%4,5,['#ffda67','#5bdfed','#ef7c9d','#f5fcff'][i%4])}}
- return{arena,enemy,move,lane,table,tableBounds,step,celebration};
+ return{arena,enemy,move,lane,table,tableBounds,step,celebration,peach,redPuck};
 })();

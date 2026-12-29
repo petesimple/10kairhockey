@@ -1,3 +1,15 @@
+10K HOURS | Demo 1.6.8: Potato Prez, The Diaper Years
+
+Justin's Worlds rematch idea: a crying potato in a red MAGA (Make Air Hockey
+Great Again) cap and a diaper. More HP, sharper attack cadence, bouncing
+im-peach grenades, bigger blast zones, and triple oversized red puck volleys.
+The boss becomes angrier at 45% health. Jump, dodge, guard or parry to survive;
+reflected giant pucks deal bonus damage. Save/continue supports the new
+projectiles. The first Idaho encounter is unchanged.
+
+Upload all contents to the repository root, including hidden files.
+PWA cache version: 1.6.8.
+
 10K HOURS | Demo 1.6.7: Three Lives & Three Continues
 
 Every player starts with three lives and three continues, in solo and
