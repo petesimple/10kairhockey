@@ -1,3 +1,16 @@
+10K HOURS | Demo 1.6.9: Championship Victory Parade
+
+After the final boss, an automatic 81-second ticker-tape parade celebrates
+the actual active roster of one to four players. Watch the convertible
+roll past old rivals with rainbow confetti, waving heroes, nine comedy
+cameos, player score/coin/health/lives/continue/equipment stats, team mastery
+hours, and inclusive rolling credits. Test-mode runs are clearly labeled.
+The USAA, the air hockey community, LGBTQIA+ players, playtesters, and friends
+receive special thanks. The finale can be paused, skipped, or replayed.
+No new save schema, gameplay balance changes, or music changes. A completed
+Level 7 save can replay the finale on resume. Cache version bumped to 1.6.9.
+Upload all contents to the repository root, including hidden files.
+
 10K HOURS | Demo 1.6.8: Potato Prez, The Diaper Years
 
 Justin's Worlds rematch idea: a crying potato in a red MAGA (Make Air Hockey
