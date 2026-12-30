@@ -1,6 +1,6 @@
 /* Shared pause overlay. ESC / Pause / hold controller Select. No simulation while open. */
 window.GamePause=(()=>{
- function mount({getPlayers=()=>[],getBench=()=>[],leave,rejoin,save,exit,more,onPause=()=>{},onResume=()=>{},canOpen=()=>true,allowEmpty=false,buttonId='openMenu'}={}){
+ function mount({qaEquipment=true,getPlayers=()=>[],getBench=()=>[],leave,rejoin,save,exit,more,onPause=()=>{},onResume=()=>{},canOpen=()=>true,allowEmpty=false,buttonId='openMenu'}={}){
   const main=document.querySelector('main'),button=document.getElementById(buttonId);
   const overlay=document.createElement('div'),card=document.createElement('section');
   overlay.id='gamePauseOverlay';overlay.hidden=true;overlay.style.cssText='position:fixed;inset:0;z-index:9000;display:none;overflow:auto;background:#080916df;padding:14px;box-sizing:border-box;place-items:center;overscroll-behavior:contain';
@@ -22,7 +22,7 @@ window.GamePause=(()=>{
   const actionNames={left:'MOVE LEFT',right:'MOVE RIGHT',up:'MOVE UP',down:'MOVE DOWN',strike:'HIT / MALLET',puck:'SHOOT PUCK',jump:'JUMP / MENU CONFIRM',dodge:'DODGE',zig:'ZIG ZAG PUCK',energy:'ENERGY GRENADE',block:'BLOCK / PARRY',start:'START / JOIN',select:'SELECT / HOLD TO PAUSE'};
   function renderSettings(){
    title('⚙ SETTINGS');
-   if(window.GameTest?.active){card.append(text('QA MODE • TEST SAVES ONLY','#ffe28b'),choice('TEST MALLET: '+GameTest.mallet(),()=>{GameTest.cycle('mallet');getPlayers().forEach(GameTest.equip);render()}),choice('TEST FAMILIAR: '+GameTest.familiar(),()=>{GameTest.cycle('familiar');getPlayers().forEach(GameTest.equip);render()}));}
+   if(qaEquipment&&window.GameTest?.active){card.append(text('QA MODE • TEST SAVES ONLY','#ffe28b'),choice('TEST MALLET: '+GameTest.mallet(),()=>{GameTest.cycle('mallet');getPlayers().forEach(GameTest.equip);render()}),choice('TEST FAMILIAR: '+GameTest.familiar(),()=>{GameTest.cycle('familiar');getPlayers().forEach(GameTest.equip);render()}));}
    card.append(choice('CONTROLLER MAPPING',()=>nav('controller'),true));
    if(window.MobileLayout){card.append(text('TOUCH CONTROL LAYOUT','#8eece2'),choice('TOUCH: '+(MobileLayout.mode()==='split'?'CLASSIC SPLIT':'COMPACT DOCK'),()=>{MobileLayout.setMode(MobileLayout.mode()==='split'?'dock':'split');render()}));}
    if(window.GameAudio){

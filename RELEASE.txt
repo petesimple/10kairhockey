@@ -1,3 +1,19 @@
+10K HOURS | Demo 1.6.12: Arizona Battle Royal
+
+A secret local PvP arena opens after the Worlds victory parade only when
+the championship was cleared with 2-4 active players. Solo wins do not
+unlock it. The final party and custom names are preserved. All fighters
+get one life, equal equipment, full health at each round start, standard
+pucks, zig zag pucks, and energy grenades. No continues, familiars or
+invincibility. Last woman standing earns a round. First to two wins
+wins the match; if three different winners tie after three rounds,
+the tied leaders enter a sudden death round. Simultaneous KO replays
+the round without a point. Rematch or return to the locker room.
+Campaign saves are untouched by PvP combat. Existing controller
+mappings, keyboard controls, mobile controls and pause remain available.
+Arizona.html requires a qualifying completed local save and works offline
+with the updated PWA cache. Upload the entire ZIP to GitHub Pages.
+
 10K HOURS | Demo 1.6.11: Shoulder Button Layout
 
 No right thumbstick is required. WEST Hit, EAST Puck, SOUTH Jump, NORTH Dodge.
