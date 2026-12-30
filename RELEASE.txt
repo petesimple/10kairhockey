@@ -1,3 +1,27 @@
+10K HOURS | Demo 1.6.11: Shoulder Button Layout
+
+No right thumbstick is required. WEST Hit, EAST Puck, SOUTH Jump, NORTH Dodge.
+L1 Block/Parry, R1 Zig Zag Puck, R2 Energy Grenade. L2 and R3 are unassigned
+by default. Left stick or D-pad movement, Start join, hold Select 750ms pause.
+The RetroPie bridge recognizes conventional digital R2 and analog R2 where
+Linux identifies a trigger. Custom per-controller mappings are preserved;
+reset a previously customized device to use the new defaults. All in-game
+help updated. Game saves and keyboard/touch controls unchanged.
+
+10K HOURS | Demo 1.6.10: Four Controller Consistency & Pause Safety
+
+Standard browser and RetroPie controllers use physical button positions:
+WEST / L1 Hit, EAST Puck, SOUTH Jump, NORTH / R1 Dodge, R3 Block, L2 Zig,
+R2 Energy, Start Join. Corrected the Linux North/West mapping and stopped
+guessing unknown joystick indexes. Hold Select/Back for 750ms to pause or
+resume; a quick tap does nothing. The controller that opens pause owns the
+menu until it closes (keyboard/touch are still available). Nonstandard browser controllers must
+explicitly assign Select. Keyboard Escape and touch Pause remain immediate.
+Existing legacy custom mappings are retained under the old storage key,
+but this release starts fresh with the corrected default mapping. New
+custom mappings persist by device layout. Reset one or all in Settings.
+Generic/unmapped controllers still need physical calibration.
+
 10K HOURS | Demo 1.6.9: Championship Victory Parade
 
 After the final boss, an automatic 81-second ticker-tape parade celebrates
