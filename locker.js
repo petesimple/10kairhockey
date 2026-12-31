@@ -102,6 +102,8 @@
    const available=i<=3||i===4&&GameSave.qualified(cleared)||i===5&&GameSave.photonQualified(cleared)||i===6&&GameSave.stateQualified(cleared)||i===7&&GameSave.worldsQualified(cleared);const desc=available?(GameTest.active?'QA · OPEN FOR TESTING':cleared.includes(i)?'CLEARED · Replay anytime':'OPEN · Select anytime'):'LOCKED · Clear levels 1–'+(i-1);
    b.append(elem('small',desc));b.disabled=!available;list.append(b)
   }
+  const arena=GameSave.arenaRoster();
+  if(arena){const entry=button('★ ARIZONA BATTLE ROYAL',()=>{if(!leaving){leaving=true;location.href=GameTest.link('Arizona.html?v=1.6.13')}},'primary');entry.append(elem('small','UNLOCKED · '+arena.length+' championship fighters · '+arena.map(p=>p.name).join(', ')));list.append(entry)}
   list.append(elem('p',GameTest.active?'7/7 floors unlocked in test mode.':cleared.length+'/7 floors cleared.','notice'),elem('p','Selecting a floor starts a new checkpoint with your current team.','hint'),button('RETURN TO ROOM',close));
   grid.append(map,list);panel.append(grid);focusFirst('.floors button:not(:disabled)')
  }
@@ -116,7 +118,7 @@
   try{
    players.forEach(GameTest.equip);const data=GameSave.make(level,{players,bench,cleared,hours});
    GameSave.store(data);
-   let url=GameSave.files[level]+'?resume=1&v=1.6.12';try{url=GameSave.launch(data)}catch{}
+   let url=GameSave.files[level]+'?resume=1&v=1.6.13';try{url=GameSave.launch(data)}catch{}
    location.href=GameTest.link(url);
   }catch(e){leaving=false;announce('Unable to save team: '+e.message)}
  }

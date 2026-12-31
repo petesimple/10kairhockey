@@ -1,9 +1,9 @@
 /* Arizona Battle Royal: isolated, equal-loadout, local PvP. No campaign writes. */
 (()=>{
- const $=id=>document.getElementById(id),exit=()=>location.href=GameTest.link('index.html?team=1&map=1&v=1.6.12');
+ const $=id=>document.getElementById(id),exit=()=>location.href=GameTest.link('index.html?team=1&map=1&v=1.6.13');
  $('battleExit').onclick=()=>{if(confirm('Leave Arizona Battle Royal? Your campaign victory stays saved.'))exit()};$('lockedExit').onclick=exit;
- const save=GameSave.local(),roster=save?.scene?.battleRoster;
- if(save?.level!==7||!save.scene?.win||!save.checkpoint.cleared.includes(7)||!(roster?.length>=2&&roster.length<=4)){
+ const roster=GameSave.arenaRoster();
+ if(!(roster?.length>=2&&roster.length<=4)){
   $('lockedNotice').hidden=false;$('openMenu').hidden=true;$('battleExit').hidden=true;return;
  }
  $('lockedNotice').hidden=true;$('battleAction').hidden=true;

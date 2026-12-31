@@ -3,7 +3,7 @@
  const LOCAL=GameTest.key('tenkhours_save_v1'),PENDING=GameTest.key('tenkhours_restore_v1'),FORMAT='10K HOURS SAVE',VERSION=1;
  const levels=['','7•6 Clubhouse','Super Rad Bar & Games','Chicago Bowling Alley','Idaho Potato State Games','Photon Blitz','State Event','World Championship'];
  const files=['','LVL1.html','LVL2.html','LVL3.html','LVL4.html','LVL5.html','LVL6.html','LVL7.html'];
- const PROFILE=GameTest.key('tenkhours_characters_v1'),defaults=['Barb','Pat','Niki','Jeorgia'];
+ const ARENA=GameTest.key('tenkhours_arizona_v1'),PROFILE=GameTest.key('tenkhours_characters_v1'),defaults=['Barb','Pat','Niki','Jeorgia'];
  const cleanName=(name,id)=>typeof name==='string'&&name.trim()?Array.from(name.trim().replace(/[\x00-\x1f\x7f]/g,'')).slice(0,12).join('')||defaults[id-1]:defaults[id-1];
  const profileId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v)?v:'';
  const clears=v=>Array.isArray(v)?[...new Set(v.filter(n=>[1,2,3,4,5,6,7].includes(n)))].sort():[];
@@ -68,14 +68,19 @@
  function profiles(){try{const data=JSON.parse(localStorage.getItem(PROFILE)||'[]');return Array.isArray(data)?data.flatMap(p=>{try{const x=player(p);return x.profileId?[x]:[]}catch{return []}}):[]}catch{return []}}
  function newCharacter(id){return player({id,name:defaults[id-1],profileId:(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),hp:100})}
  function saveCharacters(players){const all=profiles();for(const p of players){const x=player(p);if(!x.profileId)continue;const i=all.findIndex(a=>a.profileId===x.profileId);if(i>=0)all[i]=x;else all.push(x)}localStorage.setItem(PROFILE,JSON.stringify(all));return all}
- function store(data){const v=validate(data);localStorage.setItem(LOCAL,JSON.stringify(v));try{saveCharacters([...v.checkpoint.bench,...(v.scene?.players||v.checkpoint.players)])}catch{}return v}
+ // The multiplayer championship reward is independent of the active campaign slot.
+ function arenaRecord(){try{const a=JSON.parse(localStorage.getItem(ARENA)||'null');if(a?.version!==1||a.qa!==GameTest.active||!Array.isArray(a.roster)||a.roster.length<2)return null;return party(a.roster)}catch{return null}}
+ function recordArenaVictory(roster,cleared){if(!Array.isArray(roster)||roster.length<2||roster.length>4||!worldsQualified(cleared)||!cleared.includes(7))return null;const team=party(roster);localStorage.setItem(ARENA,JSON.stringify({version:1,qa:GameTest.active,roster:team}));return team}
+ function completedArena(v){return v?.level===7&&v.scene?.win&&v.checkpoint?.cleared?.includes(7)&&v.scene.battleRoster?.length>=2?v.scene.battleRoster:null}
+ function arenaRoster(){const existing=arenaRecord();if(existing)return existing;const v=local(),team=completedArena(v);if(team){try{recordArenaVictory(team,v.checkpoint.cleared)}catch{}return team}return null}
+ function store(data){const v=validate(data);try{arenaRoster();const team=completedArena(v);if(team)recordArenaVictory(team,v.checkpoint.cleared)}catch{}localStorage.setItem(LOCAL,JSON.stringify(v));try{saveCharacters([...v.checkpoint.bench,...(v.scene?.players||v.checkpoint.players)])}catch{}return v}
  function checkpoint(level,players,hours,cleared=[],bench=[]){return store(make(level,{players,hours,cleared,bench}))}
  function fresh(level){return make(level,{players:[GameTest.active?GameTest.player():newCharacter(1)],hours:124,cleared:GameTest.clears()})}
  function clearRun(){for(const k of [GameTest.key('tenkhours_run_v1'),GameTest.key('tenkhours_run_v2'),PENDING])try{sessionStorage.removeItem(k)}catch{}}
  function launch(data){
   const v=validate(data);sessionStorage.setItem(PENDING,JSON.stringify(v));
   for(const k of [GameTest.key('tenkhours_run_v1'),GameTest.key('tenkhours_run_v2')])try{sessionStorage.removeItem(k)}catch{}
-  return GameTest.link((v.news?'transition5-6.html':v.proShop?'transition6-7.html':v.shop?'transition3-4.html':files[v.level])+'?resume=1&v=1.6.12');
+  return GameTest.link((v.news?'transition5-6.html':v.proShop?'transition6-7.html':v.shop?'transition3-4.html':files[v.level])+'?resume=1&v=1.6.13');
  }
  function take(level){const q=new URLSearchParams(location.search);if(!q.has('resume'))return null;let v=null;try{const p=sessionStorage.getItem(PENDING);v=p?validate(JSON.parse(p)):null;sessionStorage.removeItem(PENDING)}catch{}if(!v)v=local();return v?.level===level?v:null}
  async function importFile(file){check(file&&file.size<=500000,'Choose a 10K HOURS JSON save file (under 500 KB).');let data;try{data=JSON.parse(await file.text())}catch{throw Error('This is not a readable JSON save file.')}return validate(data)}
@@ -86,10 +91,10 @@
   const overlay=document.createElement('div');overlay.id='startOverlay';overlay.hidden=true;overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#110b24;display:none';
   const frame=document.createElement('iframe');frame.title='10K HOURS main menu';frame.allow='gamepad';frame.style.cssText='border:0;display:block;width:100%;height:100%';overlay.append(frame);document.body.append(overlay);
   let advanced=false;
-  function openAdvanced(){advanced=true;pause.suspend();overlay.hidden=false;overlay.style.display='block';frame.src=GameTest.link('Start.html?overlay=1&active=1&v=1.6.12');frame.focus()}
+  function openAdvanced(){advanced=true;pause.suspend();overlay.hidden=false;overlay.style.display='block';frame.src=GameTest.link('Start.html?overlay=1&active=1&v=1.6.13');frame.focus()}
   function closeAdvanced(){advanced=false;overlay.hidden=true;overlay.style.display='none';frame.src='about:blank';pause.restore();pause.close()}
   function performSave(){try{save();if(status)status.textContent='GAME SAVED LOCALLY';return 'GAME SAVED LOCALLY'}catch(e){const msg='Save failed: '+(e.message||'Browser storage unavailable.');if(status)status.textContent=msg;return msg}}
-  function returnLocker(map=false){save();location.href=GameTest.link('index.html?team=1&v=1.6.12'+(map?'&map=1':''))}
+  function returnLocker(map=false){save();location.href=GameTest.link('index.html?team=1&v=1.6.13'+(map?'&map=1':''))}
   const pause=GamePause.mount({getPlayers,getBench,leave,rejoin,save,exit:returnLocker,more:openAdvanced,onPause,onResume});
   if(saveButton)saveButton.onclick=performSave;
   addEventListener('message',e=>{
@@ -98,9 +103,9 @@
    if(action==='resume')closeAdvanced();
    if(action==='save')frame.contentWindow.postMessage({type:'10k-save-result',message:performSave()},location.origin==='null'?'*':location.origin);
    if(action==='locker'){try{returnLocker(e.data.map)}catch(e){frame.contentWindow.postMessage({type:'10k-save-result',message:'Save failed: '+e.message},location.origin==='null'?'*':location.origin)}}
-   if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|LVL4|LVL5|LVL6|LVL7|transition3-4|transition5-6|transition6-7)\.html\?resume=1(?:&v=1\.6\.(?:[0-9]|1[0-2]))?|index\.html(?:\?map=1)?)$/.test(String(e.data.url).replace(/&test=invincibleairhockeytest101$|\?test=invincibleairhockeytest101$/,'')))location.href=GameTest.link(e.data.url);
+   if(action==='navigate'&&/^(?:(?:LVL1|LVL2|LVL3|LVL4|LVL5|LVL6|LVL7|transition3-4|transition5-6|transition6-7)\.html\?resume=1(?:&v=1\.6\.(?:[0-9]|1[0-3]))?|index\.html(?:\?map=1)?)$/.test(String(e.data.url).replace(/&test=invincibleairhockeytest101$|\?test=invincibleairhockeytest101$/,'')))location.href=GameTest.link(e.data.url);
   });
   if(initial)pause.open();return pause;
  }
- window.GameSave={levels,files,cleanName,clears,qualified,photonQualified,stateQualified,worldsQualified,profiles,newCharacter,saveCharacters,validate,make,local,store,checkpoint,fresh,clearRun,launch,take,importFile,download,summary,mount};
+ window.GameSave={arenaRoster,recordArenaVictory,levels,files,cleanName,clears,qualified,photonQualified,stateQualified,worldsQualified,profiles,newCharacter,saveCharacters,validate,make,local,store,checkpoint,fresh,clearRun,launch,take,importFile,download,summary,mount};
 })();

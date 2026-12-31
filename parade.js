@@ -162,6 +162,7 @@ window.ChampionshipParade=(()=>{
   r(g,0,0,960,73,'#11162d');r(g,0,70,960,3,'#6ae8e6');
   text(g,'10K HOURS',29,32,26,'#ffe48b');text(g,state.qa?'TEST MODE • VICTORY PARADE':'WORLD CHAMPIONSHIP • VICTORY PARADE',29,55,13,'#8fe3ff');
   text(g,'EVERYONE BELONGS AT THE TABLE',932,32,16,'#fff4e3','right');for(let i=0;i<7;i++)r(g,932-196+i*28,45,28,4,colors[i]);
+  if(state.battleUnlocked&&!state.done){r(g,350,79,587,25,'#120f29ed');text(g,'SECRET ARENA UNLOCKED • FINISH OR SKIP PARADE',643,96,15,'#ffe88a','center')}
   if(state.done){r(g,350,108,587,88,'#120f29f5');text(g,state.battleUnlocked?'SECRET LEVEL UNLOCKED!':'THE NEXT LEVEL IS YOURS.',643,143,25,'#ffe88a','center');text(g,state.battleUnlocked?'ARIZONA BATTLE ROYAL':'PICK UP A MALLET. KEEP PLAYING.',643,171,16,'#a6f9ed','center')}
   r(g,350,508,587,6,'#26324b');r(g,350,508,587*time/state.length,6,'#82e8e6');text(g,state.done?'PARADE COMPLETE':'CHAMPIONSHIP PARADE',643,529,12,'#ffe5af','center');
   g.restore();

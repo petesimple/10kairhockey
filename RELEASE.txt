@@ -1,3 +1,21 @@
+10K HOURS | Demo 1.6.13: Arizona Unlock Hotfix
+
+Fixed a reproducible issue where the controller Jump/Confirm button or
+keyboard Enter could leave the victory parade early and skip the secret
+arena entirely. Ordinary combat buttons no longer skip the cutscene.
+For a multiplayer victory, skip credits deliberately with the on-screen
+button or controller Start to reveal Arizona, then confirm to enter.
+
+Earned Arizona access is now stored separately from the active campaign.
+The winning roster remains available through the locker room floor map,
+even when a new campaign checkpoint is created. Existing completed
+multiplayer saves from older releases migrate automatically. Solo clears
+do not unlock the arena and QA unlocks remain isolated.
+
+With no qualifying completed save remaining on the device, a new
+multiplayer Worlds victory is required. Controller mappings and battle
+rules are unchanged. Updated PWA cache, tested online/offline paths.
+
 10K HOURS | Demo 1.6.12: Arizona Battle Royal
 
 A secret local PvP arena opens after the Worlds victory parade only when
