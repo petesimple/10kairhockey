@@ -1,5 +1,5 @@
 // Cache one complete release for offline play. Never touch browser save storage.
-const RELEASE = '1.6.14';
+const RELEASE = '1.6.15';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = '10k-hours-pwa:' + SCOPE.pathname + ':';
 const CACHE = PREFIX + RELEASE;

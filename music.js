@@ -16,27 +16,31 @@ window.GameAudio=(()=>{
  ['11-arizona','High Noon at the Puck Corral']
  ];
  const clamp=v=>Math.max(0,Math.min(100,Math.round(Number(v)||0)));
- let prefs={music:45,fx:100};try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p){prefs={music:clamp(p.music??45),fx:clamp(p.fx??100)}}}catch{}
+ const DEFAULT_MUSIC=45;
+ let prefs={music:DEFAULT_MUSIC,fx:100,lastMusic:DEFAULT_MUSIC};try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p){prefs={music:clamp(p.music??DEFAULT_MUSIC),fx:clamp(p.fx??100),lastMusic:clamp(p.lastMusic??(p.music||DEFAULT_MUSIC))||DEFAULT_MUSIC}}}catch{}
  // Preserve earlier players' explicit SFX mute preference.
  try{if(localStorage.getItem('10k.sound')==='0')prefs.fx=0}catch{}
- let context=null,musicBus=null,fxBus=null,source=null,track=null,bytes=null,buffer=null,loading=null,button=null,paused=false,hidden=false,opening=null,lastAttempt=-Infinity,disposed=false;
+ let context=null,musicBus=null,fxBus=null,source=null,track=null,bytes=null,buffer=null,loading=null,button=null,paused=false,hidden=false,opening=null,lastAttempt=-Infinity,disposed=false,showFallback=false;
  const supported=()=>typeof (window.AudioContext||window.webkitAudioContext)==='function';
  const volume=k=>prefs[k]??0;
  function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch{}}
  function gain(node,value){if(node&&context){try{node.gain.cancelScheduledValues(context.currentTime);node.gain.setTargetAtTime(value,context.currentTime,.035)}catch{node.gain.value=value}}}
  function mix(){gain(musicBus,prefs.music/100*.72*(paused ? .25 : 1)*(hidden?0:1));gain(fxBus,prefs.fx/100*1.4*(hidden?0:1))}
- function setVolume(k,value){if(k!=='music'&&k!=='fx')return;const was=prefs[k];prefs[k]=clamp(value);if(k==='fx'&&window.Arcade)Arcade.setSound(prefs.fx>0);save();mix();if(k==='music'&&prefs.music>0&&was===0)wake(true);updateButton()}
+ function setVolume(k,value){if(k!=='music'&&k!=='fx')return;const was=prefs[k];prefs[k]=clamp(value);if(k==='music'&&prefs.music>0)prefs.lastMusic=prefs.music;if(k==='fx'&&window.Arcade)Arcade.setSound(prefs.fx>0);save();mix();if(k==='music'&&prefs.music>0&&was===0)wake(true);updateButton()}
+ function toggleMusic(){setVolume('music',prefs.music>0?0:prefs.lastMusic||DEFAULT_MUSIC)}
  function ensure(){if(!context&&supported()){context=new (window.AudioContext||window.webkitAudioContext)();musicBus=context.createGain();fxBus=context.createGain();musicBus.connect(context.destination);fxBus.connect(context.destination);mix()}return context}
  function updateButton(){
   if(!button)return;
-  button.hidden=!track||prefs.music===0||context?.state==='running'||disposed;
+  button.hidden=!showFallback||!track||(!prefs.music&&!prefs.fx)||context?.state==='running'||disposed;
  }
  function offer(){
   if(button||!track||!document.createElement||!document.body||!supported())return;
-  button=document.createElement('button');button.type='button';button.textContent='♪ ENABLE AUDIO';
-  button.setAttribute('aria-label','Enable music and sound effects');
+  button=document.createElement('button');button.type='button';button.textContent='♪ TAP FOR SOUND';
+  button.setAttribute('aria-label','Start sound if your browser blocked autoplay');
   button.style.cssText='position:fixed;left:max(5px,env(safe-area-inset-left));top:max(5px,env(safe-area-inset-top));z-index:8;border:1px solid #eace86;background:#21132ce8;color:#ffe6a1;padding:5px 8px;font:bold 10px monospace;touch-action:manipulation;cursor:pointer';
   button.onclick=()=>wake(true);document.body.append(button);updateButton();
+  // Only show a fallback if automatic playback is still blocked after startup.
+  if(typeof setTimeout==='function')setTimeout(()=>{showFallback=true;updateButton()},1200);else{showFallback=true;updateButton()}
  }
  function load(){
   if(!track||typeof fetch!=='function'||loading)return;
@@ -65,10 +69,10 @@ window.GameAudio=(()=>{
  function syncVisibility(){hidden=!!document.hidden;mix();if(hidden){try{context?.suspend()?.catch(()=>{})}catch{}}else{wake(true);updateButton()}}
  function stop(){disposed=true;try{source?.stop()}catch{}try{context?.close()?.catch(()=>{})}catch{}}
  if(typeof addEventListener==='function'){
-  for(const event of ['pointerdown','keydown','touchend'])addEventListener(event,()=>wake(true),{capture:true,passive:true});
+  for(const event of ['pointerdown','pointerup','keydown','touchstart','touchend','click'])addEventListener(event,()=>wake(true),{capture:true,passive:true});
   addEventListener('pagehide',stop);addEventListener('pageshow',e=>{if(e.persisted){disposed=false;source=null;opening=null;context=null;musicBus=null;fxBus=null;wake(true);updateButton()}});
-  addEventListener('storage',e=>{if(e.key!==KEY)return;try{const v=JSON.parse(e.newValue||'null');if(v){prefs={music:clamp(v.music),fx:clamp(v.fx)};mix();updateButton()}}catch{}});
+  addEventListener('storage',e=>{if(e.key!==KEY)return;try{const v=JSON.parse(e.newValue||'null');if(v){prefs={music:clamp(v.music??DEFAULT_MUSIC),fx:clamp(v.fx??100),lastMusic:clamp(v.lastMusic??(v.music||DEFAULT_MUSIC))||DEFAULT_MUSIC};mix();if(prefs.music>0)wake(true);updateButton()}}catch{}});
   document.addEventListener?.('visibilitychange',syncVisibility)
  }
- return {tracks,start,volume,setVolume,setPaused,wake,fx,title:()=>track?.[1]||'',isPlaying:()=>!!source&&context?.state==='running'};
+ return {tracks,start,volume,setVolume,toggleMusic,setPaused,wake,fx,title:()=>track?.[1]||'',isPlaying:()=>!!source&&context?.state==='running'};
 })();

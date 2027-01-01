@@ -1,3 +1,14 @@
+10K HOURS | Demo 1.6.15: Music On by Default
+
+Music starts automatically at 45% for new players, or at the saved volume
+for returning players. Normal touch, mouse and keyboard input unlocks
+audio when browser autoplay is restricted. A small fallback appears only
+if audio remains blocked after startup. Pause Settings now has a dedicated
+Mute Music / Unmute Music toggle that remembers the previous volume.
+Music and FX remain independently adjustable and saved between sessions.
+The dedicated RetroPie Chromium launcher permits autoplay for controller
+only play. Ordinary browser autoplay policies still apply.
+
 10K HOURS | Demo 1.6.14: Andiamo! Direction & Soundtrack Update
 
 Added a large, high-contrast flashing pixel arrow at the upper center of
