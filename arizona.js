@@ -1,6 +1,6 @@
 /* Arizona Battle Royal: isolated, equal-loadout, local PvP. No campaign writes. */
 (()=>{
- const $=id=>document.getElementById(id),exit=()=>location.href=GameTest.link('index.html?team=1&map=1&v=1.6.13');
+ const $=id=>document.getElementById(id),exit=()=>location.href=GameTest.link('index.html?team=1&map=1&v=1.6.14');
  $('battleExit').onclick=()=>{if(confirm('Leave Arizona Battle Royal? Your campaign victory stays saved.'))exit()};$('lockedExit').onclick=exit;
  const roster=GameSave.arenaRoster();
  if(!(roster?.length>=2&&roster.length<=4)){
@@ -50,7 +50,7 @@
  function resetMatch(){for(const p of players)p.wins=0;champion=null;round=1;tiebreak=false;$('battleAction').hidden=true;newRound()}
  $('battleAction').onclick=()=>{if(phase==='champion'&&!menu.blocked())resetMatch()};
  const menu=GamePause.mount({qaEquipment:false,getPlayers:()=>players,onPause:()=>{controls.clear();GameAudio.setPaused(true)},onResume:()=>{controls.clear();GameAudio.setPaused(false)}});
- GameAudio.start(7);newRound();
+ GameAudio.start(11);newRound();
  Arcade.edge(key=>{if(key==='ok'&&phase==='champion'&&!menu.blocked())resetMatch()});
  function update(){
   bindPads();controls.poll();frame++;

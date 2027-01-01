@@ -1,3 +1,20 @@
+10K HOURS | Demo 1.6.14: Andiamo! Direction & Soundtrack Update
+
+Added a large, high-contrast flashing pixel arrow at the upper center of
+every campaign floor. It points in the actual scrolling direction for
+4.5 seconds at startup, and returns after 60 seconds without screen
+movement. It rotates funny reminders, including HEY, THIS WAY PLEASE!,
+WHIPERWHEEL!!, ANDIAMO!, LET’S GO ALREADY!, PLAYPUCK!, IN PLAY, PUCK IN,
+SPIELE! and LISTO. Movement resets the idle
+timer; pausing or hiding the game does not count. No arrows during the
+final boss, game over, victory parade or Arizona PvP.
+
+Four original 16-bit music loops now cover the locker room, intermissions
+and victory parade, both stores, and Arizona Battle Royal. They use the
+existing independent music / FX volume settings and offline cache.
+The seven campaign tracks are unchanged. The mixer now safely switches
+tracks in-page and stops stale asynchronous fetch/decode results.
+
 10K HOURS | Demo 1.6.13: Arizona Unlock Hotfix
 
 Fixed a reproducible issue where the controller Jump/Confirm button or

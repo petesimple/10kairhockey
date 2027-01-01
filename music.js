@@ -9,13 +9,17 @@ window.GameAudio=(()=>{
  ['04-idaho','The Spudfather’s Campaign March'],
  ['05-photon','Blitz, Please'],
  ['06-state','State of Emergency (Bring Mallets)'],
- ['07-worlds','Ten Thousand Hours Later']
+ ['07-worlds','Ten Thousand Hours Later'],
+ ['08-locker','Mallets in the Locker'],
+ ['09-intermission','Escalators, Temporarily Stairs'],
+ ['10-shop','Pucks, Bucks & Bad Decisions'],
+ ['11-arizona','High Noon at the Puck Corral']
  ];
  const clamp=v=>Math.max(0,Math.min(100,Math.round(Number(v)||0)));
  let prefs={music:45,fx:100};try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p){prefs={music:clamp(p.music??45),fx:clamp(p.fx??100)}}}catch{}
  // Preserve earlier players' explicit SFX mute preference.
  try{if(localStorage.getItem('10k.sound')==='0')prefs.fx=0}catch{}
- let context=null,musicBus=null,fxBus=null,source=null,track=null,bytes=null,buffer=null,loading=null,button=null,paused=false,hidden=false,opening=false,lastAttempt=-Infinity,disposed=false;
+ let context=null,musicBus=null,fxBus=null,source=null,track=null,bytes=null,buffer=null,loading=null,button=null,paused=false,hidden=false,opening=null,lastAttempt=-Infinity,disposed=false;
  const supported=()=>typeof (window.AudioContext||window.webkitAudioContext)==='function';
  const volume=k=>prefs[k]??0;
  function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch{}}
@@ -36,23 +40,23 @@ window.GameAudio=(()=>{
  }
  function load(){
   if(!track||typeof fetch!=='function'||loading)return;
-  const key=track[0];loading=fetch('music/'+key+'.mp3').then(r=>{if(!r.ok)throw Error('Track unavailable');return r.arrayBuffer()}).then(b=>{if(track?.[0]===key)bytes=b;return b}).catch(()=>null)
+  const current=track;loading=fetch('music/'+current[0]+'.mp3').then(r=>{if(!r.ok)throw Error('Track unavailable');return r.arrayBuffer()}).then(b=>{if(track===current)bytes=b;return b}).catch(()=>null)
  }
  async function play(){
   if(!track||!context||context.state!=='running'||hidden||disposed||source||opening||prefs.music===0)return;
-  opening=true;const current=track;
+  const current=track,token={};opening=token;
   try{load();const data=bytes||await loading;if(!data||track!==current||disposed)return;
-   if(!buffer)buffer=await context.decodeAudioData(data.slice(0));
-   if(track!==current||disposed||hidden||source||context.state!=='running')return;
+   const decoded=buffer||await context.decodeAudioData(data.slice(0));
+   if(track!==current||opening!==token||disposed||hidden||source||context.state!=='running'||prefs.music===0)return;buffer=decoded;
    const s=context.createBufferSource();s.buffer=buffer;s.loop=true;s.connect(musicBus);s.start(0);source=s;mix()
-  }catch{}finally{opening=false}
+  }catch{}finally{if(opening===token)opening=null}
  }
  function wake(force=false){
   if(disposed||hidden||!supported()||(!prefs.music&&!prefs.fx))return;
   const now=typeof performance!=='undefined'?performance.now():Date.now();if(!force&&now-lastAttempt<900)return;lastAttempt=now;
   try{const c=ensure();if(!c)return;const result=c.state==='running'?Promise.resolve():c.resume();Promise.resolve(result).then(()=>{updateButton();play()}).catch(()=>updateButton())}catch{}
  }
- function start(level){if(!tracks[level])return;track=tracks[level];offer();if(supported()){load();wake()}}
+ function start(level){if(!tracks[level]||track===tracks[level])return;try{source?.stop()}catch{}source=null;bytes=null;buffer=null;loading=null;opening=null;track=tracks[level];offer();updateButton();if(supported()){load();wake(true)}}
  function setPaused(value){paused=!!value;mix()}
  function fx(freq=320,dur=.07,type='square',vol=.035){
   if(!prefs.fx||hidden||disposed||window.Arcade&&!Arcade.sound(true))return;
@@ -62,7 +66,7 @@ window.GameAudio=(()=>{
  function stop(){disposed=true;try{source?.stop()}catch{}try{context?.close()?.catch(()=>{})}catch{}}
  if(typeof addEventListener==='function'){
   for(const event of ['pointerdown','keydown','touchend'])addEventListener(event,()=>wake(true),{capture:true,passive:true});
-  addEventListener('pagehide',stop);addEventListener('pageshow',e=>{if(e.persisted){disposed=false;source=null;context=null;musicBus=null;fxBus=null;wake(true);updateButton()}});
+  addEventListener('pagehide',stop);addEventListener('pageshow',e=>{if(e.persisted){disposed=false;source=null;opening=null;context=null;musicBus=null;fxBus=null;wake(true);updateButton()}});
   addEventListener('storage',e=>{if(e.key!==KEY)return;try{const v=JSON.parse(e.newValue||'null');if(v){prefs={music:clamp(v.music),fx:clamp(v.fx)};mix();updateButton()}}catch{}});
   document.addEventListener?.('visibilitychange',syncVisibility)
  }

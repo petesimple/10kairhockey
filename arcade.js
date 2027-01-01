@@ -99,7 +99,7 @@ window.Arcade=(()=>{
     else if(old&&!old.select){holds.set(id,now)}
     else if(holds.has(id)&&!pauseLatched&&now-holds.get(id)>=PAUSE_HOLD_MS){pauseLatched=true;callback('select',gp)}
     // No event on first sight of a controller; held Start/Select on reconnect is ignored.
-    for(const k of ['up','down','left','right','ok','back','start'])if(!keys.select&&old&&keys[k]&&!old[k])callback(k,gp);
+    for(const k of ['up','down','left','right','ok','back','start'])if(!keys.select&&old&&keys[k]&&!old[k]){window.GameAudio?.wake();callback(k,gp)}
    }
    for(const id of holds.keys())if(!live.has(id))holds.delete(id);
    if(!anySelect)pauseLatched=false;
