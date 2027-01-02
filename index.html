@@ -10,11 +10,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<script defer src="pwa.js?v=1.6.15"></script>
+<script defer src="pwa.js?v=1.6.16"></script>
 
 <script>
 // Preserve old bookmarks and exported Level 1 launch URLs.
-(()=>{const q=new URLSearchParams(location.search);if(q.has('resume')||q.has('play')||q.has('roster')||q.has('p1'))location.replace('LVL1.html'+location.search)})();
+(()=>{const q=new URLSearchParams(location.search);if(q.has('resume')||q.has('play')||q.has('roster')||q.has('p1'))location.replace('LVL1.html'+location.search);else if(![...q.keys()].some(k=>k!=='v')){let seen=false;try{seen=localStorage.getItem('10k.intro.seen')==='1'}catch{}try{seen=seen||sessionStorage.getItem('10k.intro.seen')==='1'}catch{}if(!seen)location.replace('Intro.html')}})();
 </script>
 <style>
 :root{color-scheme:dark;--ink:#0b0e20;--panel:#1b2038;--line:#4c5778;--gold:#ffe28b;--cyan:#72eadc;--pink:#ed80c4}*{box-sizing:border-box}body{margin:0;background:#101024;color:#eee8ff;font:15px ui-monospace,Consolas,monospace;min-height:100dvh}main{width:min(1130px,100%);margin:0 auto;padding:15px}header{display:flex;align-items:center;gap:14px;margin-bottom:12px}header img{width:110px;height:auto;image-rendering:pixelated}h1{font-size:clamp(19px,4vw,30px);color:var(--gold);margin:0}header p{margin:4px 0;font-size:12px;color:#b4c0db}header .counter{margin-left:auto;color:var(--cyan);text-align:right;font-size:12px;line-height:1.5}
@@ -45,7 +45,7 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;box-
 @media (pointer:coarse) and (orientation:landscape) and (max-height:600px){main{width:min(100vw,calc((100dvh - 158px)*16 / 9))}#touchControls{position:fixed;bottom:0;left:0;right:0;z-index:5;justify-content:center;gap:2px;background:#0c091add;max-height:155px;overflow:auto}#touchControls .touchOptions{gap:3px;margin:0}#touchControls .touchOptions button{min-height:22px;padding:2px 6px}#touchControls .pad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,32px);gap:2px}#touchControls .actions{grid-template-columns:repeat(2,55px);grid-template-rows:repeat(2,45px);gap:4px}#touchControls .touchTitle{display:none}}
 </style><style>#touchControls,#touchControls *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;touch-action:none;-webkit-tap-highlight-color:transparent}#touchControls .actions{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,55px);gap:5px}#touchControls .special.zig{background:#7130ab;color:#fff}#touchControls .special.energy{background:#376520;color:#fff}#touchControls button:disabled{opacity:.35;filter:grayscale(.8);cursor:default}#touchControls button.pressed:not(:disabled){background:#39a8c4}#touchControls [data-action]{min-width:44px;min-height:44px}#touchControls .touchPanel{flex-wrap:nowrap}#touchControls .touchTitle{display:none}@media(max-width:480px){#touchControls .actions{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,54px)}#touchControls .pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}}@media(pointer:coarse) and (orientation:landscape) and (max-height:600px){#touchControls .pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:2px}#touchControls .actions{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,48px)}#touchControls .touchOptions button{min-height:24px}#touchControls{max-height:180px;overflow:auto;touch-action:pan-y}#touchControls .touchPanel{gap:6px}main{width:min(100vw,calc((100dvh - 176px)*16 / 9))}}</style><style>#touchControls .actions{grid-template-columns:repeat(4,minmax(46px,62px));grid-template-rows:repeat(2,55px);gap:4px}#touchControls .block{background:#245c76;border-color:#ffe887}#touchControls .block.pressed{background:#d1ac48;color:#14182c}#touchControls .actions button{font-size:12px}#touchControls .block{grid-column:span 2}@media(max-width:520px) and (orientation:portrait){#touchControls .actions{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,44px)}#touchControls .block{grid-column:span 1}}@media(pointer:coarse) and (orientation:landscape) and (max-height:600px){#touchControls .actions{grid-template-columns:repeat(4,52px);grid-template-rows:repeat(2,48px)}#touchControls .block{grid-column:span 2}}</style><style>#touchControls .block{display:none}</style></head>
 <body>
-<link rel="stylesheet" href="mobile-layout.css?v=1.6.15">
+<link rel="stylesheet" href="mobile-layout.css?v=1.6.16">
 <main id="room">
 <header><img src="10Klogo.png" alt="10K Hours"><div><h1>THE LOCKER ROOM</h1><p>Get your team ready. Head out either door.</p></div><div class="counter" id="clearCount"></div></header><button id="openMenu" aria-label="Pause game">Ⅱ PAUSE</button>
 <div class="stage"><canvas id="game" width="480" height="270" aria-label="Pixel art locker room with exits on either side"></canvas><button class="exit left" aria-label="Left exit: choose a level" id="leftExit">Left exit</button><button class="exit right" aria-label="Right exit: choose a level" id="rightExit">Right exit</button><button id="settingsLocker" aria-label="Open settings locker">Settings locker</button></div>
@@ -55,8 +55,8 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;box-
 <p id="status" role="status"></p><input id="saveFile" type="file" accept=".json,application/json" hidden>
 </main>
 <div class="overlay" id="overlay" hidden><section class="panel" id="panel" role="dialog" aria-modal="true"></section></div>
-<script src="test-mode.js?v=1.6.15"></script>
-<script src="lives.js?v=1.6.15"></script>
-<script src="arcade-motion.js?v=1.6.15"></script><script src="arcade.js?v=1.6.15"></script><script src="music.js?v=1.6.15"></script><script src="mobile-layout.js?v=1.6.15"></script>
-<script src="coop.js?v=1.6.15"></script><script src="save.js?v=1.6.15"></script><script src="pause.js?v=1.6.15"></script><script src="locker.js?v=1.6.15"></script>
+<script src="test-mode.js?v=1.6.16"></script>
+<script src="lives.js?v=1.6.16"></script>
+<script src="arcade-motion.js?v=1.6.16"></script><script src="arcade.js?v=1.6.16"></script><script src="music.js?v=1.6.16"></script><script src="mobile-layout.js?v=1.6.16"></script>
+<script src="coop.js?v=1.6.16"></script><script src="save.js?v=1.6.16"></script><script src="pause.js?v=1.6.16"></script><script src="locker.js?v=1.6.16"></script>
 </body></html>

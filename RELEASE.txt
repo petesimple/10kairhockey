@@ -1,3 +1,14 @@
+10K HOURS | Demo 1.6.16: The Unsolicited Advice Incident
+
+A 42-second animated opening introduces Barb, an unsolicited coach,
+a practice table in the gym, and the long road to the World Championship.
+The first regular visit plays the opening, then remembers it locally.
+Start New Game always replays the cinematic. Direct level, save and QA
+links bypass it. Skip, replay, pause and controller Start are supported.
+The intro uses the original sprites and existing intermission soundtrack,
+then walks straight into the locker room. It never changes saved campaign
+progress or character profiles. The new scene is included in offline play.
+
 10K HOURS | Demo 1.6.15: Music On by Default
 
 Music starts automatically at 45% for new players, or at the saved volume
